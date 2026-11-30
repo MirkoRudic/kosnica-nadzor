@@ -31,6 +31,7 @@ DEFAULTS = {
     "telegram": {"chat_id": None, "chat_name": ""},
     "keep_photos": 3000,
     "autostart": True,
+    "close_to_tray": True,   # X on the window: stays next to the clock (monitoring keeps running); off = quits
     "views": {},
     "ignore": {},  # printer id -> places marked "Nije problem" [{"id", "box", "size", "t", "img"}]
     "projects_dir": r"C:\Users\zzroz\Desktop\3D",

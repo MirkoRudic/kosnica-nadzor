@@ -148,7 +148,7 @@ def make_server(core, port, on_shutdown, on_secret, on_remote, app=None):
                 if not self._allowed():
                     return self._deny()
                 path, b = urlsplit(self.path).path, self._body()
-                if self._remote() and path in ("/api/shutdown", "/api/secret", "/api/log/delete", "/api/update", "/api/uninstall"):
+                if self._remote() and path in ("/api/shutdown", "/api/secret", "/api/log/delete", "/api/update", "/api/uninstall", "/api/show"):
                     return self._send(403, {"error": "Samo sa računara u radionici."})
                 if path == "/api/cmd":
                     return self._send(200, {"msg": core.command(b.get("printer"), b.get("action"), "sa računara")})
@@ -160,7 +160,7 @@ def make_server(core, port, on_shutdown, on_secret, on_remote, app=None):
                     return self._send(200, {"ok": True})
                 if path == "/api/settings":
                     s = settings.load()
-                    for k in ("detect", "sensitivity", "keep_photos", "theme", "remote"):
+                    for k in ("detect", "sensitivity", "keep_photos", "theme", "remote", "close_to_tray"):
                         if k in b:
                             s[k] = b[k]
                     for k in ("auto_pause", "notify"):
@@ -225,6 +225,8 @@ def make_server(core, port, on_shutdown, on_secret, on_remote, app=None):
                     r = update.apply(version.VERSION)
                     return self._send(200, {"ok": r.get("ok"), "changed": r.get("changed"),
                                             "error": None if r.get("ok") else "Ažuriranje nije uspelo (detalji u dnevniku)."})
+                if path == "/api/show":          # a second start brings the own window forward (appwindow)
+                    return self._send(200, {"ok": bool(app.get("show") and app["show"]())})
                 if path == "/api/uninstall":
                     self._send(200, {"ok": True})
                     if app.get("uninstall"):

@@ -268,6 +268,7 @@
     $("#sDone").checked = !!(s.notify && s.notify.done);
     $("#sStart").checked = !!(s.notify && s.notify.start);
     $("#sAutostart").checked = !!s.autostart;
+    $("#sTray").checked = s.close_to_tray !== false;
     document.querySelectorAll("#settings .win").forEach((e) => (e.hidden = !s.windows || !s.local));
     const vb = $("#verBox"); vb.textContent = ""; vv.section(vb, s.version);
     setText($("#logMb"), formatMb(s.log_mb));
@@ -358,6 +359,7 @@
   $("#logShow").onclick = () => { openOv($("#logov")); loadLog(); };
   $("#aboutMore").onclick = () => { const b = $("#aboutBody"); b.hidden = !b.hidden; $("#aboutMore").textContent = b.hidden ? "Više" : "Manje"; };
   $("#sAutostart").onchange = async (e) => { await save({ autostart: e.target.checked }); };
+  $("#sTray").onchange = async (e) => { await save({ close_to_tray: e.target.checked }); };
   $("#btnUninstall").onclick = async () => {
     if (!(await vd.confirm("Deinstalirati Košnicu Nadzor?\nUkloniće se prečice i start sa Windows-om, a Nadzor će se ugasiti. Folder programa i slike ostaju.",
       { ok: "Deinstaliraj", danger: true }))) return;

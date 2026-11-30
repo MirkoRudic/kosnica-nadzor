@@ -6,7 +6,7 @@ Prati 3D štampu na K1 Max i K2 Plus u radionici i javlja na Telegram kad nešto
 Računar u radionici: desktop-fk7e7jt, folder `C:\Users\zzroz\Desktop\VAJB\kosnica-nadzor`. Port 8800 (APPLICATIONS.md).
 
 ## Arhitektura
-- `nadzor.pyw` — pokretač: server 127.0.0.1:8800, go2rtc, ikonica pored sata, Edge --app. `--tiho` = bez prozora (prečica u Startup).
+- `nadzor.pyw` — pokretač: server 127.0.0.1:8800, go2rtc, ikonica pored sata, sopstveni prozor (`kn/appwindow.py`, VAJB modul, WebView2; Edge --app ako nije dostupan ili uz `--edge`). `--tiho` = bez prozora (prečica u Startup). Izuzetak od P4: X podrazumevano sakriva prozor (`close_to_tray` True), jer nadzor mora da radi dalje.
 - `kn/printer.py` — websocket :9999 svakog štampača (bez root-a). Prva poruka je pun status, posle samo promene → spajaju se.
 - `kn/camera.py` — `bin/go2rtc.exe` pravi lokalni RTSP (127.0.0.1:8554) od Creality WebRTC-a (`#format=creality`), OpenCV čita kadrove.
 - `kn/detect.py` — provera slike: medijana ~45 s (briše pokretnu glavu) poredi se sa onom od pre 60 s; najveća promenjena mrlja mora da ostane na istom mestu 2 provere zaredom. Prag se uči za svaku štampu (prve 2 min). Gleda samo ploču (`Preview.bed_mask` iz pogleda kamere; bez pogleda donjih 55 %), bez mesta „Nije problem“ (`settings.ignore`, pravougaonici u pikselima kamere, slike u `data/nije_problem/`) — ona ne važe unutar projekta.

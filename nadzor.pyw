@@ -1,6 +1,6 @@
 """Košnica Nadzor - pokretanje (dupli klik na prečicu). `--tiho` = bez prozora (autostart sa Windows-om).
 
-Server na 127.0.0.1:8800, prozor u Edge --app, ikonica pored sata (Otvori / Ugasi).
+Server na 127.0.0.1:8800, sopstveni prozor (kn/appwindow.py, WebView2; Edge --app ako nije dostupan), ikonica pored sata (Otvori / Ugasi).
 Test bez štampača i kamera: KN_TEST_VIDEO=<folder sa k1.mp4, k2.mp4> (kamera iz fajla).
 """
 import os
@@ -180,6 +180,16 @@ def stop_running():
     log.warning("restart: old server still answers")
 
 
+def show_running():
+    """The running app has its own window (appwindow): ask it to come forward (also from the tray)."""
+    try:
+        req = urllib.request.Request(URL + "api/show", data=b"{}", headers={"Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(req, timeout=3) as r:
+            return b'"ok": true' in r.read()
+    except Exception:
+        return False
+
+
 def main():
     restart = "--restart" in sys.argv
     quiet = "--tiho" in sys.argv or restart
@@ -187,7 +197,7 @@ def main():
         log.info("restart requested")
         stop_running()
     elif health():
-        if not quiet:
+        if not quiet and not show_running():
             open_window()
         return
     from kn.runlock import RunLock
@@ -261,10 +271,16 @@ def main():
     tray = {"icon": None}
     done = threading.Event()
 
+    from kn import appwindow
+    own = os.name == "nt" and not test and "--edge" not in sys.argv and appwindow.available()
+    log.info("window: %s", "own (WebView2)" if own else "Edge --app")
+
     def shutdown(keep_window=False):
         log.info("shutdown requested (keep window: %s)", keep_window)
         time.sleep(0.5)  # let the page get its answer first
-        if not keep_window:
+        if own:
+            appwindow.destroy()   # the new version (restart) opens its own window
+        elif not keep_window:
             close_window()
         done.set()
         if tray["icon"]:
@@ -294,10 +310,11 @@ def main():
         shutdown()
 
     srv = make_server(core, PORT, shutdown, on_secret, on_remote,
-                      {"autostart": autostart, "uninstall": uninstall, "git": git_ready})
+                      {"autostart": autostart, "uninstall": uninstall, "git": git_ready,
+                       "show": (appwindow.show if own else None)})
     threading.Thread(target=srv.serve_forever, name="web", daemon=True).start()
     log.info("server %s", URL)
-    if not quiet:
+    if not quiet and not own:
         open_window()
     try:
         if test:
@@ -306,10 +323,28 @@ def main():
         from PIL import Image
         img = Image.open(APP_DIR / "static" / "kosnica.ico")
         icon = pystray.Icon("kosnica-nadzor", img, TITLE, pystray.Menu(
-            pystray.MenuItem("Otvori", lambda: open_window(), default=True),
+            pystray.MenuItem("Otvori", lambda: appwindow.show() if own else open_window(), default=True),
             pystray.MenuItem("Ugasi", lambda: shutdown())))
         tray["icon"] = icon
-        icon.run()
+        if own:
+            def closing():
+                if done.is_set():
+                    return True
+                if settings.load().get("close_to_tray", True):     # P4 exception: monitoring keeps running
+                    threading.Thread(target=appwindow.hide, name="window-hide", daemon=True).start()
+                    return False
+                threading.Thread(target=shutdown, name="shutdown", daemon=True).start()
+                return True
+            icon.run_detached()
+            try:
+                appwindow.run(URL, TITLE, APP_DIR / "static" / "kosnica.ico", DATA / "webview",
+                              hidden="--tiho" in sys.argv, closing=closing)
+            except Exception:
+                log.exception("own window failed, Edge --app")
+                own = False
+                open_window()
+        else:
+            icon.run()
     except ImportError:
         log.warning("pystray not installed, no tray icon")
     done.wait()

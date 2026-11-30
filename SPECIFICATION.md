@@ -11,7 +11,8 @@ Prati 3D štampu na **K1 Max** i **K2 Plus** u radionici i javlja na Telegram (g
 
 ## 1. Pokretanje
 - Računar se upali i prijavi → Nadzor se pokrene sam, bez prozora (`--tiho`), samo ikonica pored sata.
-- Ikonica → Otvori: strana Nadzora u sopstvenom prozoru (Edge bez adresne trake). Ugasi: gasi app (vidi se samo na računaru u radionici).
+- Ikonica → Otvori: strana Nadzora u sopstvenom prozoru app (WebView2; Edge bez adresne trake ako WebView2 nije dostupan). Ugasi: gasi app (vidi se samo na računaru u radionici).
+- X na prozoru → prozor se sakrije, nadzor radi dalje pored sata (Podešavanja → Windows → „Ostani pored sata kad se zatvori“, podrazumevano uključeno). Isključeno → X gasi app.
 - Telefon: link iz Telegram grupe (`/strana`) otvara istu stranu preko tunela; bez linka sa ključem strana se ne otvara.
 
 ## 2. Telegram poruke
