@@ -488,7 +488,7 @@ class Core:
         cam = self.cams[pid]
         printing = p.printing()
         was_printing = tr.get("was_printing", False)
-        tr["was_printing"] = printing or (was_printing and not p.online)
+        tr["was_printing"] = printing or p.paused() or (was_printing and not p.online)  # a paused job is a job too
         # printer lost during a job
         if not p.online and was_printing and now - p.since_offline > 120:
             self._once(pid, "offline", "bad", "štampač se ne javlja više od 2 minuta")

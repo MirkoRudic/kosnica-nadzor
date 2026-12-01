@@ -35,5 +35,24 @@ class PauseByAppTest(unittest.TestCase):
         self.assertTrue(sent)
 
 
+
+class OfflineDuringPauseTest(unittest.TestCase):
+    def test_printer_lost_while_paused_is_reported(self):
+        from kn import settings
+        s = settings.load()
+        for st in (1, 8):
+            c, p = make()
+            p.push(state=st, printId="A", printFileName="/x/a.gcode")
+            tg()
+            c.cams["k1"] = type("Cam", (), {"latest": lambda self: (None, 0)})()
+            try:
+                c._check("k1", p, s)
+            except Exception:  # only the offline part matters here; the camera part needs a real camera
+                pass
+            p.online, p.since_offline = False, time.time() - 130
+            c._check("k1", p, s)
+            self.assertTrue(any("ne javlja" in m for m in tg()), f"state {st}")
+
+
 if __name__ == "__main__":
     unittest.main()
