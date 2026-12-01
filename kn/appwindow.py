@@ -1,4 +1,4 @@
-"""VAJB appwindow 1.2 - the app's own window (WebView2 through pywebview) instead of Edge --app (P3).
+"""VAJB appwindow 1.3 - the app's own window (WebView2 through pywebview) instead of Edge --app (P3).
 
 Why: Edge --app closes on X at once (no "Save changes?"), the launcher has to find its window by title,
 and Edge options (mini menu, writing assistant) are undocumented. Our own window can stop X and ask,
@@ -14,6 +14,8 @@ It must not call show/hide/js itself (they wait for that same thread): start a t
 
 1.2 (01.12.2026, Košnica Nadzor): the window and its taskbar button carry the app's .ico, not the Python icon
 (own AppUserModelID per app, so it is also not grouped with other Python apps; WM_SETICON on the window).
+1.3 (01.12.2026, Košnica Nadzor): destroy() of a hidden window could hang until called a second time (restart after
+update waited 30 s and gave up): destroy is now tried up to 3 times and never blocks the caller for more than ~6 s.
 """
 import ctypes
 import re
@@ -28,6 +30,7 @@ log = applog.get("window")
 _win = None
 _visible = False
 _shown_once = False
+_ended = threading.Event()
 
 
 def available() -> bool:
@@ -62,7 +65,11 @@ def run(url: str, title: str, icon, storage, hidden: bool = False, closing=None)
 
     _win.events.closing += on_closing
     _win.events.shown += lambda: _set_icon(icon)
-    webview.start(gui="edgechromium", private_mode=False, storage_path=str(storage), icon=str(icon))
+    _ended.clear()
+    try:
+        webview.start(gui="edgechromium", private_mode=False, storage_path=str(storage), icon=str(icon))
+    finally:
+        _ended.set()
     log.info("window loop ended")
 
 
@@ -114,13 +121,24 @@ def visible() -> bool:
 
 
 def destroy():
+    """Closes the window and ends its loop (run() returns). Never waits more than ~6 s."""
     global _visible
-    if _win:
-        _visible = False
+    if not _win:
+        return
+    _visible = False
+
+    def _do():
         try:
             _win.destroy()
         except Exception as e:
             log.warning("destroy: %s", e)
+
+    for i in range(3):
+        threading.Thread(target=_do, name="window-destroy", daemon=True).start()
+        if _ended.wait(2):
+            return
+        log.info("window not closed yet, destroy again (%d)", i + 2)
+    log.warning("window did not close")
 
 
 def js(code: str):
