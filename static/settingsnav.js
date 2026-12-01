@@ -10,18 +10,19 @@
 // Telo ima stalnu visinu, pa se prozor ne pomera pri promeni oblasti. Ispod 640 px oblasti su kartice gore.
 (function () {
   const CSS = `
-.vsn { display: grid; grid-template-columns: 200px 1fr; height: min(560px, calc(100dvh - 160px)); min-height: 0; }
+.vsn.vsn { display: grid; grid-template-columns: 200px 1fr; height: min(560px, calc(100dvh - 160px)); min-height: 0;
+  padding: 0; gap: 0; overflow: hidden; }  /* double class: wins over the app's own rules for the body */
 .vsn-nav { border-right: 1px solid var(--border, var(--ivica, #8884)); padding: 12px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
 .vsn-nav button { font: inherit; border: 0; border-radius: 8px; padding: 8px 12px; background: transparent; color: var(--muted, var(--prigusen, #888));
   text-align: left; cursor: pointer; line-height: 1.3; }
 .vsn-nav button:hover { color: var(--text, var(--tekst, inherit)); }
 .vsn-nav button.on { background: var(--bg, var(--papir, #0002)); color: var(--text, var(--tekst, inherit)); }
 .vsn-pane { padding: 16px; overflow-y: auto; min-height: 0; }
-.vsn-sec { display: flex; flex-direction: column; gap: 12px; }
+.vsn-pane > .vsn-sec { display: flex; flex-direction: column; gap: 12px; }
 .vsn-sec[data-vsn-off] { display: none !important; }
 .vsn-sec > h4:first-child, .vsn-sec > [data-vsn-title] { display: none; }
 @media (max-width: 640px) {
-  .vsn { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: min(620px, calc(100dvh - 120px)); }
+  .vsn.vsn { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: min(620px, calc(100dvh - 120px)); }
   .vsn-nav { flex-direction: row; border-right: 0; border-bottom: 1px solid var(--border, var(--ivica, #8884)); overflow-x: auto; }
   .vsn-nav button { white-space: nowrap; }
 }`;
