@@ -10,7 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from . import applog, settings, version
+from . import applog, localguard, settings, version
 
 log = applog.get("web")
 STATIC = Path(__file__).resolve().parent.parent / "static"
@@ -65,6 +65,22 @@ def make_server(core, port, on_shutdown, on_secret, on_remote, app=None):
             ck = SimpleCookie(self.headers.get("Cookie") or "")
             return bool(key) and "kn_k" in ck and hmac.compare_digest(ck["kn_k"].value, key)
 
+        def _foreign(self):
+            """F9 (localguard): reason to refuse a request that does not come from our own page, or None.
+            Through the tunnel the Host is the public name (or whatever cloudflared forwards - not checked on the
+            real tunnel), so there the browser's Sec-Fetch-Site / Origin decide; the key (_allowed) still decides
+            whether the request gets in at all."""
+            h = self.headers
+            host = "127.0.0.1" if self._remote() else h.get("Host")
+            origin, site = h.get("Origin"), h.get("Sec-Fetch-Site")
+            if self._remote() and origin and (site == "same-origin" or
+                                              origin.split("://", 1)[-1].lower() == (h.get("Host") or "").lower()):
+                origin = None
+            why = localguard.check(host, self.command, origin, site)
+            if why:
+                log.warning("refused %s %s: %s", self.command, self.path, why)
+            return why
+
         def _deny(self):
             log.warning("remote request without key from %s: %s", self.headers.get("Cf-Connecting-Ip"), self.path)
             return self._send(403, DENY, "text/html; charset=utf-8")
@@ -73,6 +89,8 @@ def make_server(core, port, on_shutdown, on_secret, on_remote, app=None):
             try:
                 u = urlsplit(self.path)
                 path, q = u.path, parse_qs(u.query)
+                if self._foreign():
+                    return self._send(403, {"error": "Nije dozvoljeno."})
                 if path == "/health":
                     return self._send(200, {"app": "kosnica-nadzor", "pid": os.getpid(), "version": version.VERSION})
                 if self._remote() and q.get("k"):
@@ -145,6 +163,8 @@ def make_server(core, port, on_shutdown, on_secret, on_remote, app=None):
 
         def do_POST(self):
             try:
+                if self._foreign():
+                    return self._send(403, {"error": "Nije dozvoljeno."})
                 if not self._allowed():
                     return self._deny()
                 path, b = urlsplit(self.path).path, self._body()

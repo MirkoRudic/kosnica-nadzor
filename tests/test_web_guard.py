@@ -1,0 +1,59 @@
+"""F9: the local server answers only its own window (DNS rebinding, CSRF), the tunnel only with the key."""
+import unittest
+
+from tests.helpers import fresh_data, request, start_server
+
+EVIL = {"Origin": "https://evil.example", "Sec-Fetch-Site": "cross-site", "Content-Type": "text/plain"}
+
+
+class GuardTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        fresh_data()
+        cls.srv, cls.core, cls.calls = start_server()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.shutdown()
+
+    def test_cross_site_post_refused(self):
+        for path, body in (("/api/cmd", {"printer": "k1", "action": "stop"}), ("/api/shutdown", {}),
+                           ("/api/settings", {"unbind_telegram": True}),
+                           ("/api/secret", {"kind": "telegram", "token": "123456:" + "a" * 35})):
+            code, _ = request(self.srv, "POST", path, body, EVIL)
+            self.assertEqual(code, 403, path)
+        self.assertEqual(self.core.commands, [])
+        self.assertEqual(self.calls["shutdown"], 0)
+        self.assertEqual(self.calls["secret"], [])
+
+    def test_foreign_host_refused(self):
+        code, _ = request(self.srv, "GET", "/api/settings", headers={"Host": "evil.example:8800"})
+        self.assertEqual(code, 403)
+
+    def test_own_page_allowed(self):
+        port = self.srv.server_address[1]
+        code, _ = request(self.srv, "POST", "/api/cmd", {"printer": "k1", "action": "pause"},
+                          {"Origin": f"http://127.0.0.1:{port}", "Sec-Fetch-Site": "same-origin"})
+        self.assertEqual(code, 200)
+        self.assertEqual(request(self.srv, "GET", "/health")[0], 200)
+
+    def test_tunnel_host_needs_key(self):
+        cf = {"Host": "abc.trycloudflare.com", "Cf-Ray": "x", "Cf-Connecting-Ip": "1.2.3.4"}
+        self.assertEqual(request(self.srv, "GET", "/api/settings", headers=cf)[0], 403)
+
+    def test_tunnel_host_without_cf_headers_refused(self):
+        code, _ = request(self.srv, "GET", "/api/settings", headers={"Host": "abc.trycloudflare.com"})
+        self.assertEqual(code, 403)
+
+    def test_tunnel_cross_site_post_refused_even_with_key(self):
+        from kn import settings
+        s = settings.load(); s["remote_key"] = "K" * 32; settings.save(s)
+        cf = {"Host": "abc.trycloudflare.com", "Cf-Ray": "x", "Cookie": "kn_k=" + "K" * 32, **EVIL}
+        self.assertEqual(request(self.srv, "POST", "/api/cmd", {"printer": "k1", "action": "stop"}, cf)[0], 403)
+        ok = {"Host": "abc.trycloudflare.com", "Cf-Ray": "x", "Cookie": "kn_k=" + "K" * 32,
+              "Origin": "https://abc.trycloudflare.com", "Sec-Fetch-Site": "same-origin"}
+        self.assertEqual(request(self.srv, "POST", "/api/cmd", {"printer": "k1", "action": "pause"}, ok)[0], 200)
+
+
+if __name__ == "__main__":
+    unittest.main()
