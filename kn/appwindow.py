@@ -16,6 +16,8 @@ It must not call show/hide/js itself (they wait for that same thread): start a t
 (own AppUserModelID per app, so it is also not grouped with other Python apps; WM_SETICON on the window).
 1.3 (01.12.2026, Košnica Nadzor): destroy() of a hidden window could hang until called a second time (restart after
 update waited 30 s and gave up): destroy is now tried up to 3 times and never blocks the caller for more than ~6 s.
+If it still did not close (a window started hidden and never shown), destroy() returns False: the app finishes its
+shutdown itself from that thread and leaves with hardexit.exit() (Košnica Nadzor nadzor.pyw `finish`).
 """
 import ctypes
 import re
@@ -121,10 +123,10 @@ def visible() -> bool:
 
 
 def destroy():
-    """Closes the window and ends its loop (run() returns). Never waits more than ~6 s."""
+    """Closes the window and ends its loop (run() returns). Never waits more than ~6 s. False if it did not close."""
     global _visible
     if not _win:
-        return
+        return True
     _visible = False
 
     def _do():
@@ -136,9 +138,11 @@ def destroy():
     for i in range(3):
         threading.Thread(target=_do, name="window-destroy", daemon=True).start()
         if _ended.wait(2):
-            return
-        log.info("window not closed yet, destroy again (%d)", i + 2)
+            return True
+        if i < 2:
+            log.info("window not closed yet, destroy again (%d)", i + 2)
     log.warning("window did not close")
+    return False
 
 
 def js(code: str):

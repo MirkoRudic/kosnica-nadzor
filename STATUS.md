@@ -4,7 +4,7 @@ Verzija **0.11.0**. Računar u radionici `desktop-fk7e7jt`, `C:\Users\zzroz\Desk
 Nastavak u novom četu: pročitaj `AGENTS.md`, `SPECIFICATION.md`, ovaj fajl; pravila `vajb-osnova/RULES.md`.
 
 ## Poslednje urađeno
-- 0.13.1: restart posle ažuriranja više ne zapinje (appwindow 1.3).
+- 0.13.3: restart posle ažuriranja ne zapinje: ako se skriven prozor ne zatvori, app se gasi sama (nadzor.pyw `finish`, appwindow 1.3).
 - 0.13.0: Podešavanja u dve kolone (UI12, settingsnav.js 1.0), version.js 1.3 (svoj izgled dugmeta).
 - 0.12.1: ikonica Nadzora u traci zadataka umesto Python ikonice (appwindow 1.2).
 - 0.12.0: nazivi grešaka štampača (`kn/errors.py`, ~100 kodova sa Creality wiki/foruma, 01.12); greška i pauza do 8 s razmaka = jedna poruka.

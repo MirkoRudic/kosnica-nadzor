@@ -279,12 +279,31 @@ def main():
         log.info("shutdown requested (keep window: %s)", keep_window)
         time.sleep(0.5)  # let the page get its answer first
         if own:
-            appwindow.destroy()   # the new version (restart) opens its own window
+            if not appwindow.destroy():   # the new version (restart) opens its own window
+                done.set()
+                finish()                  # hidden window that never closes: main thread stays stuck, leave from here
         elif not keep_window:
             close_window()
         done.set()
         if tray["icon"]:
             tray["icon"].stop()
+
+    fin = threading.Lock()
+
+    def finish():
+        """Stops everything and leaves; from the main thread or from shutdown (whichever comes first)."""
+        if not fin.acquire(blocking=False):
+            return
+        try:
+            srv.shutdown()
+            if g2:
+                g2.stop()
+            core.tunnel.stop()
+            lock.release()
+        except Exception:
+            log.exception("stopping")
+        log.info("stopped")
+        os._exit(0)
 
     def on_remote(on, new_link):
         if test:
@@ -348,13 +367,7 @@ def main():
     except ImportError:
         log.warning("pystray not installed, no tray icon")
     done.wait()
-    srv.shutdown()
-    if g2:
-        g2.stop()
-    core.tunnel.stop()
-    lock.release()
-    log.info("stopped")
-    os._exit(0)
+    finish()
 
 
 if __name__ == "__main__":
