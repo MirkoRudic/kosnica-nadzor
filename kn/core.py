@@ -575,6 +575,8 @@ class Core:
             self.track[pid]["paused_by_app"] = True
             self.track[pid]["pause_who"] = who or "aplikacija"
         if not p.command(action):
+            if action == "pause":
+                self.track[pid]["paused_by_app"] = False  # else every later printer pause would be silent
             return "Komanda nije poslata."
         self.event(pid, "info", f"poslata komanda: {ACTION_TEXT[action]}" + (f" ({who})" if who else ""), tg=False)
         threading.Thread(target=self._confirm, args=(pid, action, msg_id), daemon=True).start()
@@ -589,6 +591,8 @@ class Core:
                 self.event(pid, "info", f"štampač je potvrdio: {ACTION_TEXT[action]}", tg=False)
                 return
             time.sleep(0.5)
+        if action == "pause":
+            self.track[pid]["paused_by_app"] = False  # not confirmed: a later pause is the printer's own
         if msg_id and self.bot and action in ("pause", "resume"):  # put the button back as it was
             self.bot.edit_buttons(msg_id, self.buttons(pid, action == "resume"))
         self.event(pid, "bad", "prethodna komanda nije prošla, proveri!",
