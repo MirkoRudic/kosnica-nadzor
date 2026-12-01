@@ -12,6 +12,7 @@ Only app code changes; data/ is in .gitignore and is never touched.
 import re
 import shutil
 import subprocess
+import time
 import sys
 from pathlib import Path
 
@@ -66,6 +67,9 @@ def check():
 def pull():
     _, before = git("rev-parse", "HEAD")
     code, out = git("pull", "--ff-only", timeout=300)
+    if code and "multiple branches" in out:  # 01.12: the hourly check's fetch ran at the same moment (FETCH_HEAD)
+        time.sleep(3)
+        code, out = git("pull", "--ff-only", timeout=300)
     if code:
         log.error("pull failed: %s", out[-500:])
         return {"ok": False, "out": out}
