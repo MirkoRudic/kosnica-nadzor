@@ -31,7 +31,8 @@
     const liveSrc = () => `/api/frame/${p.id}.jpg?t=${Date.now()}`;
     cam.onclick = () => cam.classList.contains("big") ? showPhoto(liveSrc(), liveSrc) : setBig("cam");
     ref.onclick = () => ref.classList.contains("big") ? (start.src && showPhoto(start.src, () => start.src)) : setBig("ref");
-    $(".fs", cam).onclick = (e) => { e.stopPropagation(); showPhoto(liveSrc(), liveSrc, true); };
+    $(".vf", cam).onclick = (e) => { e.stopPropagation(); openCalib(p); };
+    $(".fs:not(.vf)", cam).onclick = (e) => { e.stopPropagation(); showPhoto(liveSrc(), liveSrc, true); };
     $(".fs", ref).onclick = (e) => { e.stopPropagation(); if (start.src) showPhoto(start.src, () => start.src, true); };
     $(".b-pause", el).onclick = async () => {
       const paused = el.dataset.paused === "1";

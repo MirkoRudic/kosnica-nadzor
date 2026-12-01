@@ -1,6 +1,6 @@
 import re
 s=open('src/index.src.html').read()
-names=['hexagons','settings','player-pause','player-play','player-stop','camera-off','alert-triangle','check','info-circle','x','photo','power','maximize','heart-bolt','library-photo']
+names=['hexagons','settings','player-pause','player-play','player-stop','camera-off','alert-triangle','check','info-circle','x','photo','power','maximize','heart-bolt','library-photo','focus-2']
 syms=[]
 for n in names:
     svg=open(f'/home/claude/npmtmp/node_modules/@tabler/icons/icons/outline/{n}.svg').read()
