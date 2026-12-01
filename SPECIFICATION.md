@@ -25,7 +25,7 @@ Svaka poruka: prvi red `Štampač: posao · sloj X/Y · N% · još T`, drugi red
 | Prekid (sa štampača ili greškom) | „štampa prekinuta“ | Obriši poruke |
 | Štampač sam pauzira / nastavi | „štampač pauzirao štampu“ / „štampa nastavljena“ | Nastavi · Zaustavi |
 | Nestane filamenta | „nema filamenta“ | Nastavi · Zaustavi |
-| Štampač javi grešku | „štampač javlja grešku {kod} ({opis})“ | Pauziraj · Zaustavi |
+| Štampač javi grešku | „štampač javlja grešku AC0101 – AI kamera štampača vidi špagete / lošu štampu, sigurnost 72 %“ (kod kao na ekranu štampača, naziv iz `kn/errors.py`; nepoznat kod → samo broj) | Pauziraj · Zaustavi |
 | Odlepljivanje ili špagete | „moguće odlepljivanje ili špagete, Košnica pauzira štampu.“ | Nastavi · Zaustavi |
 | Strani predmet pored projekta | „strani predmet u projektu, proveri!“ (bez pauze, Mirko 24.11) | Pauziraj · Zaustavi · Nije problem |
 | Promena a mesto projekta nije poznato (K1) | „promena u slici, proveri!“ (bez pauze) | Pauziraj · Zaustavi · Nije problem |
@@ -35,7 +35,7 @@ Svaka poruka: prvi red `Štampač: posao · sloj X/Y · N% · još T`, drugi red
 | Kamera ne daje sliku | „kamera se ne odaziva“ | — |
 | Komanda ne prođe | „prethodna komanda nije prošla, proveri!“ | — |
 
-- Pauza i greška u istom trenutku → jedna poruka.
+- Pauza i greška u istom trenutku ili do 8 s razmaka → jedna poruka („štampač pauzirao štampu: AC0101 – …“).
 - Javljena promena postaje novo normalno → ista stvar se ne javlja ponovo.
 - „Nije problem“ → to mesto na slici tog štampača se više ne proverava (malo šire od okvira); dugme nestaje, odgovor „Zapamćeno“. Mesto se vidi u Podešavanjima sa slikom i može da se obriše. Najviše 20 mesta po štampaču (najstarije ispada).
 - „Obriši poruke“ → briše sve poruke o tom poslu iz grupe, i samu sebe (Telegram dozvoljava do 48 h).

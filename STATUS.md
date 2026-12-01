@@ -4,6 +4,7 @@ Verzija **0.11.0**. Računar u radionici `desktop-fk7e7jt`, `C:\Users\zzroz\Desk
 Nastavak u novom četu: pročitaj `AGENTS.md`, `SPECIFICATION.md`, ovaj fajl; pravila `vajb-osnova/RULES.md`.
 
 ## Poslednje urađeno
+- 0.12.0: nazivi grešaka štampača (`kn/errors.py`, ~100 kodova sa Creality wiki/foruma, 01.12); greška i pauza do 8 s razmaka = jedna poruka.
 - 0.11.0 (30.11): sopstveni prozor (WebView2, P3) umesto Edge --app; X sakriva prozor (podešavanje „Ostani pored sata kad se zatvori“). pywebview se instalira pri ažuriranju (requirements).
 - 0.10.0: provera slike gleda samo ploču (K2 iz kalibracije, K1 donjih 55 %); dugme „Nije problem“ pamti mesto po štampaču, lista u Podešavanjima. Povod: 27.11 dve poruke „strani predmet“ sa okvirom na gredi iznad ploče (K2, ukras_4_v13).
 - 0.9.0: slika se poravnava sa spuštanjem ploče pre poređenja (nema lažnog stranog predmeta zbog oznaka na ploči). Važi za K1 i K2, bez kalibracije.
@@ -22,7 +23,6 @@ Nastavak u novom četu: pročitaj `AGENTS.md`, `SPECIFICATION.md`, ovaj fajl; pr
 ## Otvoreno
 - Da li vratiti pauzu za strani predmet.
 - Kalibracija pogleda K1 — čeka projekat sa više predmeta po ploči, visokih ≥ 2 cm.
-- Greške štampača sa opisom i linkom na Creality wiki (predlog dat, čeka „da“).
 - Edge mini meni: `ugasi_mini_meni.vbs` u VAJB folderu traži administratora — Mirko pokreće sam.
 - Auto-login posle nestanka struje: lozinka Microsoft naloga ne prolazi.
 - Nadzor za druge radionice: plan u `docs/OTHER_WORKSHOPS_PLAN.md` (korak 1: stabilno kod nas).
