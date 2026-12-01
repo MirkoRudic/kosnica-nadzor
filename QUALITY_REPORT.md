@@ -21,7 +21,13 @@ Polazno: nijedan test u repou; `provera.py` 1 GREŠKA (P3). Na kraju: 11 testova
 | PRA-3 (P1) | Zastareli moduli | `dialog.js` 1.2, `base.css` 1.4 | Chromium |
 | DOK-1, 4, 8, 9, 14 | SPEC/AGENTS/STATUS ne odgovaraju kodu | Usklađeno (auto-pauza je prekidač, podrazumevano isključen; 4 provere; podaci; potvrda za Pauziraj) | — |
 
-## Ostalo — treba odluka (potvrđeno, nije menjano)
+## Odluke posle izveštaja (Mirko: „odluči ti“, 01.12)
+- V5 i P1: izuzeci u AGENTS.md (razlozi tamo).
+- Prekidač „Javi kad štampa počne“ uklonjen; početak se javlja uvek (odluka 0.9.2).
+- Pauza i greška do 8 s: poruka o pauzi štampača čeka do 8 s → jedna poruka; usput i stop sa ekrana štampača više ne šalje lažno „pauzirao“ (DOK-6). Test: `PauseErrorOneMessageTest`.
+- `update.py`: modul 1.4 u vajb-osnova (git u `%LOCALAPPDATA%`), kopiran u app.
+
+## Bilo za odluku (potvrđeno)
 1. **V5** (P1, potvrđeno): app ne proverava i ne instalira novu verziju sama kad radi bez prozora (`--tiho`); samo dugme „Ažuriraj odmah“. Ili uraditi V5 (`update.py` 1.3 `restart("--tiho")`), ili upisati izuzetak u AGENTS.md.
 2. **P1** (potvrđeno): app radi kao `pythonw.exe`, nema svoj `.exe` (`winsetup.app_exe`). Isto: uraditi ili izuzetak.
 3. **Prekidač „Javi kad štampa počne“** (P1, potvrđeno): ne radi ništa, poruka o početku ide uvek (odluka 0.9.2). Ukloniti prekidač ili ga povezati.

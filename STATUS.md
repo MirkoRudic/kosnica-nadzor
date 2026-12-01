@@ -1,9 +1,10 @@
 # Košnica Nadzor — stanje (01.12.2026)
 
-Verzija **0.14.0** (grana `qa-2026-12-01`, čeka pregled; `main` je 0.13.6). Računar u radionici `desktop-fk7e7jt`, `C:\Users\zzroz\Desktop\VAJB\kosnica-nadzor`, port 8800, git klon ovog repoa.
+Verzija **0.14.1**. Računar u radionici `desktop-fk7e7jt`, `C:\Users\zzroz\Desktop\VAJB\kosnica-nadzor`, port 8800, git klon ovog repoa.
 Nastavak u novom četu: pročitaj `AGENTS.md`, `SPECIFICATION.md`, ovaj fajl; pravila `vajb-osnova/RULES.md`.
 
 ## Poslednje urađeno
+- 0.14.1 (01.12): odluke posle QA — pauza i greška do 8 s jedna poruka, stop sa ekrana nije pauza, bez prekidača „Javi kad štampa počne“, update.py 1.4, izuzeci V5 i P1 u AGENTS.md.
 - 0.14.0 (01.12, pun QA, `QUALITY_REPORT.md`): F9 localguard (tuđa stranica više ne može da zaustavi štampu ni promeni token); Telegram veže samo grupu; neuspela pauza iz app ne utišava pauzu štampača; poruka kad štampač nestane dok je pauziran; dugme „Pogled kamere“ (kalibracija); dialog.js 1.2, base.css 1.4, appwindow.js 1.0 (desni klik); prvi testovi (`tests/`).
 - 0.13.6: ponovni pull kad ga prekine istovremena provera. 0.13.5: settingsnav.js 1.1.
 - 0.13.4: favicon strane sa ikonicom app (P3).
@@ -28,7 +29,6 @@ Nastavak u novom četu: pročitaj `AGENTS.md`, `SPECIFICATION.md`, ovaj fajl; pr
 - `materialStatus == 1` = nema filamenta (izmereno na K1).
 
 ## Otvoreno
-- Iz QA 01.12 (odluka Mirka): V5 (app ne ažurira sama bez prozora), P1 (radi kao pythonw.exe, nema svoj .exe), prekidač „Javi kad štampa počne“ ne radi ništa, pauza pa greška do 8 s = dve poruke. Detalji u `QUALITY_REPORT.md`.
 - Da li vratiti pauzu za strani predmet.
 - Kalibracija pogleda K1 — čeka projekat sa više predmeta po ploči, visokih ≥ 2 cm.
 - Edge mini meni: `ugasi_mini_meni.vbs` u VAJB folderu traži administratora — Mirko pokreće sam.
