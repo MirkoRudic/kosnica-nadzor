@@ -118,6 +118,9 @@ footer { display: flex; align-items: center; justify-content: center; height: 40
 
 /* arhiva slika */
 .sheet.wide { width: min(980px, calc(100vw - 24px)); }
+.sheet.settings { width: min(820px, calc(100vw - 24px)); }
+.sheet.settings .sbody { padding: 0; overflow: hidden; }
+.vsn-sec .row { min-height: 36px; }
 details.arch { border: 1px solid var(--border); border-radius: 10px; }
 details.arch summary { cursor: pointer; display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; list-style: none; }
 details.arch summary::-webkit-details-marker { display: none; }

@@ -53,7 +53,7 @@ Svaka poruka: prvi red `Štampač: posao · sloj X/Y · N% · još T`, drugi red
 
 ## 4. Strana
 - Po štampaču: uživo slika, Projekat (do trenutnog sloja: urađeno žuto, trenutni belo, ostalo sivo), sloj, dizna, ploča, do kraja; Pauziraj, Zaustavi.
-- Podešavanja: Tema, provera slike (uključeno, osetljivost, Mesta koja nisu problem: slika · štampač · datum · Obriši), Telegram (grupa, javi početak/kraj, probna poruka, odveži grupu), pristup spolja (stanje, Novi link), Dnevnik, Verzija (ažuriranje), Deinstaliraj.
+- Podešavanja (dve kolone: levo oblasti, desno opcije): Tema, provera slike (uključeno, osetljivost, Mesta koja nisu problem: slika · štampač · datum · Obriši), Telegram (grupa, javi početak/kraj, probna poruka, odveži grupu), pristup spolja (stanje, Novi link), Dnevnik, Verzija (ažuriranje), Deinstaliraj.
 - Arhiva slika događaja (poslednjih 300).
 
 ## Namerno ne radi

@@ -279,6 +279,7 @@
     renderPlaces(s);
     $("#sRemote").checked = !!s.remote;
     setText($("#cfState"), !s.remote ? "isključena" : c.ok ? "dostupna" : "povezuje se…");
+    vsn.layout($("#settings .sbody"));  // UI12: oblasti levo, opcije desno
   }
   // places marked "Nije problem" in Telegram: picture, printer and date, Obriši
   function renderPlaces(s) {
@@ -365,7 +366,7 @@
       { ok: "Deinstaliraj", danger: true }))) return;
     await api("/api/uninstall", {}).catch(() => {});
   };
-  vv.init({ storeKey: "kosnica-nadzor" });
+  vv.init({ storeKey: "kosnica-nadzor", labels: { whenClosed: "klikni Ažuriraj odmah" } });  // git klon: nema samoinstalacije (V5)
   vv.startChecks($("#vvBars"));
   document.querySelectorAll(".seg[data-key]").forEach((seg) => seg.querySelectorAll("button").forEach((b) => (b.onclick = () => {
     segSet(seg, b.dataset.v);
