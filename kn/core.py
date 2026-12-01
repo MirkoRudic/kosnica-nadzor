@@ -13,6 +13,7 @@ from . import applog, settings
 from .camera import Camera
 from .project3mf import job_stem
 from .detect import Detector, mark
+from .errors import describe as err_text
 from .fmt import format_duration, format_time
 from .preview import Preview
 from .printer import PAUSED, STATES, Printer
@@ -44,6 +45,11 @@ IGNORE_MAX = 20  # remembered places per printer
 WAIT_S = {"pause": 60, "resume": 300, "stop": 60}  # K1 resume measured 27 s (reheat can take longer)
 EXPECT = {"pause": PAUSED, "resume": {1}, "stop": {0, 2, 3, 4}}
 ACTION_TEXT = {"pause": "pauza", "resume": "nastavak", "stop": "zaustavljanje"}
+
+
+def _err_val(err: dict) -> str:
+    val = str(err.get("value") or "").strip()
+    return "" if val.replace("[", "").replace("]", "").strip() == "" else val  # K2 sends "[ ]" for no text
 
 
 def _folder(name: str) -> str:
@@ -344,8 +350,11 @@ class Core:
                     why = "nema filamenta" if new.get("materialStatus") == 1 \
                         else "štampač pauzirao štampu"
                     en_ = new.get("err") or {}
-                    if en_.get("errcode") and en_.get("errcode") != (old.get("err") or {}).get("errcode"):
-                        why += f" (greška {en_.get('errcode')})"  # Mirko 26.11: one message, not two
+                    pend = tr.pop("err_pending", None)
+                    if en_.get("errcode") and (en_.get("errcode") != (old.get("err") or {}).get("errcode")
+                                               or (pend and pend[0] == en_.get("errcode"))):
+                        # Mirko 26.11 / 01.12: error and pause are one message, not two
+                        why += f": {err_text(en_.get('errcode'), _err_val(en_))}"
                         tr["err_told"] = en_.get("errcode")
                     self.event(pid, "warn", why, self.photo(pid), self.buttons(pid, True))
             elif sn == 1 and so in PAUSED:
@@ -369,11 +378,19 @@ class Core:
         if not en.get("errcode"):
             tr["err_told"] = None
         if en.get("errcode") and en.get("errcode") != eo.get("errcode") and tr.get("err_told") != en.get("errcode"):
-            val = str(en.get("value") or "").strip()
-            if val.replace("[", "").replace("]", "").strip() == "":  # K2 sends "[ ]" for no text
-                val = ""
-            self.event(pid, "bad", f"štampač javlja grešku {en.get('errcode')}" + (f" ({val})" if val else ""),
-                       self.photo(pid), self.buttons(pid))
+            # K2 01.12: error 101 came a moment before the pause -> wait a little, the pause message carries it
+            code, val = en.get("errcode"), _err_val(en)
+            tr["err_pending"] = (code, time.time())
+            threading.Timer(8, self._err_late, args=(pid, code, val)).start()
+
+    def _err_late(self, pid, code, val):
+        tr = self.track[pid]
+        pend = tr.get("err_pending")
+        if not pend or pend[0] != code or tr.get("err_told") == code:
+            return  # the pause message already told it
+        tr.pop("err_pending", None)
+        tr["err_told"] = code
+        self.event(pid, "bad", f"štampač javlja grešku {err_text(code, val)}", self.photo(pid), self.buttons(pid))
 
     # ---------- periodic checks ----------
     def _loop(self):
