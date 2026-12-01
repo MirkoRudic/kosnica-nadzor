@@ -2,7 +2,7 @@
 
 Only outgoing connections (long polling) - nothing on the printer PC is opened to the internet.
 The token lives in .env (F6) and is never written to the log: errors are scrubbed of it.
-The first chat that sends /start is bound; every other chat is ignored.
+The first group that sends /start is bound (never a private chat); every other chat is ignored.
 """
 import json
 import os
@@ -205,7 +205,9 @@ class Bot:
             return
         cmd = text.split()[0].split("@")[0][1:].lower()
         if not self.get_chat():
-            if cmd == "start":
+            if cmd == "start" and chat.get("type") not in ("group", "supergroup"):
+                log.info("ignored /start from %s chat %s: only a group is bound", chat.get("type"), chat.get("id"))
+            elif cmd == "start":
                 self.set_chat(chat["id"], chat.get("title") or chat.get("first_name") or "")
                 log.info("bound to chat %s (%s)", chat["id"], chat.get("type"))
                 self.send("Košnica Nadzor je povezan. Komande: /status, /slika, /strana")
