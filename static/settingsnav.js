@@ -1,4 +1,4 @@
-// VAJB settingsnav.js 1.0 - Podešavanja u dve kolone: levo oblasti, desno opcije izabrane oblasti (RULES.md UI12).
+// VAJB settingsnav.js 1.1 - Podešavanja u dve kolone: levo oblasti, desno opcije izabrane oblasti (RULES.md UI12).
 // Referenca izgleda: Košnica 3D (01.12.2026). Nosi svoj CSS (R14): radi sa bilo kojom paletom app
 // (base.css: --border/--text/--muted/--accent; Košnica Print: --ivica/--tekst/--prigusen/--naglasak).
 //
@@ -11,13 +11,14 @@
 (function () {
   const CSS = `
 .vsn.vsn { display: grid; grid-template-columns: 200px 1fr; height: min(560px, calc(100dvh - 160px)); min-height: 0;
-  padding: 0; gap: 0; overflow: hidden; }  /* double class: wins over the app's own rules for the body */
+  padding: 0; gap: 0; overflow: hidden; flex: 0 1 auto; }  /* flex: the app's flex:1 would ignore the fixed height */  /* double class: wins over the app's own rules for the body */
 .vsn-nav { border-right: 1px solid var(--border, var(--ivica, #8884)); padding: 12px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
 .vsn-nav button { font: inherit; border: 0; border-radius: 8px; padding: 8px 12px; background: transparent; color: var(--muted, var(--prigusen, #888));
   text-align: left; cursor: pointer; line-height: 1.3; }
 .vsn-nav button:hover { color: var(--text, var(--tekst, inherit)); }
 .vsn-nav button.on { background: var(--bg, var(--papir, #0002)); color: var(--text, var(--tekst, inherit)); }
-.vsn-pane { padding: 16px; overflow-y: auto; min-height: 0; }
+.vsn-pane { padding: 16px; overflow-y: auto; overflow-x: hidden; min-height: 0; min-width: 0; }
+.vsn-pane > * { min-width: 0; }
 .vsn-pane > .vsn-sec { display: flex; flex-direction: column; gap: 12px; }
 .vsn-sec[data-vsn-off] { display: none !important; }
 .vsn-sec > h4:first-child, .vsn-sec > [data-vsn-title] { display: none; }
