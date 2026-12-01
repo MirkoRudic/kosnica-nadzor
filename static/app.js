@@ -267,7 +267,6 @@
     $("#sDetect").checked = !!s.detect;
     $("#sAuto").checked = !!(s.auto_pause && s.auto_pause.slika);
     $("#sDone").checked = !!(s.notify && s.notify.done);
-    $("#sStart").checked = !!(s.notify && s.notify.start);
     $("#sAutostart").checked = !!s.autostart;
     $("#sTray").checked = s.close_to_tray !== false;
     document.querySelectorAll("#settings .win").forEach((e) => (e.hidden = !s.windows || !s.local));
@@ -377,7 +376,6 @@
   $("#sDetect").onchange = (e) => save({ detect: e.target.checked });
   $("#sAuto").onchange = (e) => save({ auto_pause: { slika: e.target.checked } });
   $("#sDone").onchange = (e) => save({ notify: { done: e.target.checked } });
-  $("#sStart").onchange = (e) => save({ notify: { start: e.target.checked } });
   $("#live").onclick = (e) => { if (!e.target.closest("a[href]")) $("#btnSettings").click(); };
   $("#tgSave").onclick = async () => {
     const r = await api("/api/secret", { kind: "telegram", token: $("#tgToken").value });

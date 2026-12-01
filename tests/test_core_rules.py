@@ -54,5 +54,48 @@ class OfflineDuringPauseTest(unittest.TestCase):
             self.assertTrue(any("ne javlja" in m for m in tg()), f"state {st}")
 
 
+class PauseErrorOneMessageTest(unittest.TestCase):
+    """SPEC: pause and error at the same time or up to 8 s apart = one message, whichever comes first."""
+    def _run(self, first_pause):
+        import threading
+        real = threading.Timer
+        C.threading.Timer = lambda t, f, args=(): real(t / 8 if t == 8 else t, f, args)  # error wait 8 s -> 1 s
+        try:
+            c, p = make()
+            p.push(state=1, printId="A", printFileName="/x/a.gcode")
+            tg()
+            if first_pause:
+                p.push(state=8); time.sleep(0.2); p.push(err={"errcode": 101, "key": 72})
+            else:
+                p.push(err={"errcode": 101, "key": 72}); time.sleep(0.2); p.push(state=8)
+            time.sleep(1.5)
+            return tg()
+        finally:
+            C.threading.Timer = real
+
+    def test_pause_then_error(self):
+        sent = self._run(True)
+        self.assertEqual(len(sent), 1, sent)
+        self.assertIn("pauzirao", sent[0]); self.assertIn("101", sent[0])
+
+    def test_error_then_pause(self):
+        sent = self._run(False)
+        self.assertEqual(len(sent), 1, sent)
+
+    def test_pause_alone_still_told(self):
+        c, p = make()
+        p.push(state=1, printId="A", printFileName="/x/a.gcode"); tg()
+        p.push(state=8); time.sleep(1.0)
+        sent = tg()
+        self.assertEqual(len(sent), 1, sent); self.assertIn("pauzirao", sent[0])
+
+    def test_stop_from_screen_is_not_a_pause(self):
+        c, p = make()
+        p.push(state=1, printId="A", printFileName="/x/a.gcode"); tg()
+        p.push(state=6); p.push(state=5); p.push(state=7); p.push(state=4); time.sleep(1.0)
+        sent = tg()
+        self.assertFalse(any("pauzirao" in m for m in sent), sent)
+
+
 if __name__ == "__main__":
     unittest.main()

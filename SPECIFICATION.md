@@ -36,7 +36,7 @@ Svaka poruka: prvi red `Štampač: posao · sloj X/Y · N% · još T`, drugi red
 | Kamera ne daje sliku | „kamera se ne odaziva“ | — |
 | Komanda ne prođe | „prethodna komanda nije prošla, proveri!“ | — |
 
-- Pauza i greška u istom trenutku ili do 8 s razmaka → jedna poruka („štampač pauzirao štampu: AC0101 – …“).
+- Pauza i greška u istom trenutku ili do 8 s razmaka → jedna poruka („štampač pauzirao štampu: AC0101 – …“), koja god stigne prva. Zato poruka o pauzi štampača bez greške stiže do 8 s kasnije; ako se štampa za to vreme zaustavi sa ekrana štampača (prolazi kroz stanja pauze), javlja se samo „štampa prekinuta“.
 - Javljena promena postaje novo normalno → ista stvar se ne javlja ponovo.
 - „Nije problem“ → to mesto na slici tog štampača se više ne proverava (malo šire od okvira); dugme nestaje, odgovor „Zapamćeno“. Mesto se vidi u Podešavanjima sa slikom i može da se obriše. Najviše 20 mesta po štampaču (najstarije ispada).
 - „Obriši poruke“ → briše sve poruke o tom poslu iz grupe, i samu sebe (Telegram dozvoljava do 48 h).
@@ -54,7 +54,7 @@ Svaka poruka: prvi red `Štampač: posao · sloj X/Y · N% · još T`, drugi red
 
 ## 4. Strana
 - Po štampaču: uživo slika, Projekat (do trenutnog sloja: urađeno žuto, trenutni belo, ostalo sivo), sloj, dizna, ploča, do kraja; Pauziraj, Zaustavi.
-- Podešavanja (dve kolone: levo oblasti, desno opcije): Tema, provera slike (uključeno, osetljivost, sama pauzira štampu, Mesta koja nisu problem: slika · štampač · datum · Obriši), Telegram (grupa, javi početak/kraj, probna poruka, odveži grupu), pristup spolja (stanje, Novi link), Dnevnik, Verzija (ažuriranje), Deinstaliraj.
+- Podešavanja (dve kolone: levo oblasti, desno opcije): Tema, provera slike (uključeno, osetljivost, sama pauzira štampu, Mesta koja nisu problem: slika · štampač · datum · Obriši), Telegram (grupa, javi kraj, probna poruka, odveži grupu), pristup spolja (stanje, Novi link), Dnevnik, Verzija (ažuriranje), Deinstaliraj.
 - Arhiva slika događaja (poslednjih 300).
 
 ## Namerno ne radi

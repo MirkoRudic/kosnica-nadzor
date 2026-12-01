@@ -7,6 +7,7 @@ from kn.printer import Printer
 from tests.helpers import fresh_data
 D = fresh_data()
 settings.init(D / "settings.json", C.DEFAULTS)
+C.JOIN_S = 0.3  # the 8 s pause/error join, shortened for tests
 SENT = []
 class FakeP(Printer):
     def __init__(self, pid, on_change, cmd_ok=True):
@@ -38,4 +39,4 @@ def make(cmd_ok=True):
         def reset(self,*a): pass
     c.det["k1"] = Det()
     return c, p
-def tg(): time.sleep(0.2); out = list(SENT); SENT.clear(); return out
+def tg(): time.sleep(0.5); out = list(SENT); SENT.clear(); return out

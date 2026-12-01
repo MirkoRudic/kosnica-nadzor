@@ -10,6 +10,8 @@ import cv2
 import numpy as np
 
 from . import applog, settings
+
+JOIN_S = 8  # SPEC: pause and error up to 8 s apart are one message; a printer's own pause waits this long
 from .camera import Camera
 from .project3mf import job_stem
 from .detect import Detector, mark
@@ -28,7 +30,7 @@ DEFAULTS = {
     "detect": True,
     "sensitivity": "srednja",
     "auto_pause": {"slika": False},
-    "notify": {"done": True, "start": False, "cleanup": True},
+    "notify": {"done": True, "cleanup": True},  # start: always told (Mirko 0.9.2), no switch
     "telegram": {"chat_id": None, "chat_name": ""},
     "keep_photos": 3000,
     "autostart": True,
@@ -356,7 +358,11 @@ class Core:
                         # Mirko 26.11 / 01.12: error and pause are one message, not two
                         why += f": {err_text(en_.get('errcode'), _err_val(en_))}"
                         tr["err_told"] = en_.get("errcode")
-                    self.event(pid, "warn", why, self.photo(pid), self.buttons(pid, True))
+                    if pend or en_.get("errcode"):
+                        self.event(pid, "warn", why, self.photo(pid), self.buttons(pid, True))
+                    else:  # an error may follow (SPEC: one message); a stop from the screen also passes 6/5 first
+                        tr["pause_pending"] = (why, time.time())
+                        threading.Timer(JOIN_S, self._pause_late, args=(pid, why)).start()
             elif sn == 1 and so in PAUSED:
                 self.event(pid, "info", "štampa nastavljena")  # Mirko 26.11: important, goes to Telegram
                 tr["paused_by_app"] = False
@@ -380,8 +386,24 @@ class Core:
         if en.get("errcode") and en.get("errcode") != eo.get("errcode") and tr.get("err_told") != en.get("errcode"):
             # K2 01.12: error 101 came a moment before the pause -> wait a little, the pause message carries it
             code, val = en.get("errcode"), _err_val(en)
+            pp = tr.pop("pause_pending", None)
+            if pp:  # the printer's pause came first: one message with the error
+                tr["err_told"] = code
+                self.event(pid, "warn", f"{pp[0]}: {err_text(code, val)}", self.photo(pid), self.buttons(pid, True))
+                return
             tr["err_pending"] = (code, time.time())
             threading.Timer(8, self._err_late, args=(pid, code, val)).start()
+
+    def _pause_late(self, pid, why):
+        tr, p = self.track[pid], self.printers.get(pid)
+        pp = tr.get("pause_pending")
+        if not pp or pp[0] != why:
+            return  # told together with the error
+        tr.pop("pause_pending", None)
+        if p is None or not p.paused():
+            log.info("%s: pause did not last %s s (stop from the screen?), not told", pid, JOIN_S)
+            return
+        self.event(pid, "warn", why, self.photo(pid), self.buttons(pid, True))
 
     def _err_late(self, pid, code, val):
         tr = self.track[pid]
