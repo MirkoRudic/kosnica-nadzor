@@ -27,6 +27,8 @@ class Bot:
         self.ok = False
         self.name = ""
         self._stop = False
+        self.seen_file = None  # set by the launcher: data/tg_sve.json, ids of messages in the group (/ocistichat)
+        self._seen_lock = threading.Lock()
         if token:
             threading.Thread(target=self._poll, name="telegram", daemon=True).start()
         else:
@@ -92,7 +94,9 @@ class Bot:
                 if markup:
                     d["reply_markup"] = json.loads(markup)
                 r = self._call("sendMessage", d)
-            return int((r or {}).get("message_id") or 1)
+            mid = int((r or {}).get("message_id") or 1)
+            self._remember(mid)
+            return mid
         except Exception as e:
             if "upgraded to a supergroup" in str(e) and not getattr(self, "_retry", False):
                 self._retry = True  # chat id was just updated by _migrate: send once more
@@ -122,6 +126,47 @@ class Bot:
         except Exception as e:
             log.info("no group link: %s", self._scrub(e))
             return ""
+
+    # ---------- every message in the group, for /ocistichat (Telegram lets a bot delete only < 48 h) ----------
+    KEEP_S = 48 * 3600
+
+    def _seen(self) -> dict:
+        try:
+            d = json.loads(self.seen_file.read_text(encoding="utf-8"))
+            return d if isinstance(d, dict) else {}
+        except (OSError, ValueError, AttributeError):
+            return {}
+
+    def _remember(self, mid, t=None):
+        if not (self.seen_file and mid and mid > 1):
+            return
+        with self._seen_lock:
+            now = time.time()
+            d = {k: v for k, v in self._seen().items() if now - v < self.KEEP_S}
+            d[str(mid)] = t or now
+            tmp = self.seen_file.with_suffix(".cuva")
+            try:
+                tmp.write_text(json.dumps(d), encoding="utf-8")
+                os.replace(tmp, self.seen_file)
+            except OSError as e:
+                log.warning("message id not remembered: %s", e)
+
+    def seen_ids(self):
+        now = time.time()
+        return [int(k) for k, v in self._seen().items() if now - v < self.KEEP_S]
+
+    def wipe(self):
+        """Deletes every remembered message of the last 48 h (the bot's and, as an admin, everyone's).
+        -> (deleted, tried)."""
+        with self._seen_lock:
+            ids = [int(k) for k, v in self._seen().items() if time.time() - v < self.KEEP_S]
+            try:
+                self.seen_file.unlink(missing_ok=True)
+            except OSError as e:
+                log.warning("tg_sve.json not cleared: %s", e)
+        n = self.delete(sorted(ids, reverse=True))
+        log.info("chat wiped: %d/%d messages deleted", n, len(ids))
+        return n, len(ids)
 
     def delete(self, msg_ids) -> int:
         """Deletes the bot's messages (Telegram allows it for 48 h). -> how many were deleted."""
@@ -165,7 +210,8 @@ class Bot:
                         self._call("setMyCommands", {"commands": [
                             {"command": "status", "description": "Stanje štampača"},
                             {"command": "slika", "description": "Slika sa kamera"},
-                            {"command": "strana", "description": "Link strane nadzora"}]})
+                            {"command": "strana", "description": "Link strane nadzora"},
+                            {"command": "ocistichat", "description": "Obriši poruke iz grupe (poslednjih 48 h)"}]})
                     except Exception as e:
                         log.warning("setMyCommands: %s", self._scrub(e))
                 ups = self._call("getUpdates", {"offset": self.offset, "timeout": 25,
@@ -201,6 +247,8 @@ class Bot:
         if msg.get("migrate_from_chat_id") and str(msg["migrate_from_chat_id"]) == str(self.get_chat()):
             self._migrate(chat.get("id"))
             return
+        if self.get_chat() and str(chat.get("id")) == str(self.get_chat()):
+            self._remember(msg.get("message_id"))  # people's messages too: /ocistichat clears the whole group
         if not text.startswith("/"):
             return
         cmd = text.split()[0].split("@")[0][1:].lower()
@@ -210,7 +258,7 @@ class Bot:
             elif cmd == "start":
                 self.set_chat(chat["id"], chat.get("title") or chat.get("first_name") or "")
                 log.info("bound to chat %s (%s)", chat["id"], chat.get("type"))
-                self.send("Košnica Nadzor je povezan. Komande: /status, /slika, /strana")
+                self.send("Košnica Nadzor je povezan. Komande: /status, /slika, /strana, /ocistichat")
             return
         if str(chat.get("id")) != str(self.get_chat()):
             log.info("ignored command from other chat %s", chat.get("id"))

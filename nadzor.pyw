@@ -245,6 +245,7 @@ def main():
             core.bot.stop()
         core.bot = Bot(token, lambda: settings.load()["telegram"].get("chat_id"),
                        set_chat, core.on_command, core.on_button)
+        core.bot.seen_file = core.data / "tg_sve.json"
 
     from kn.tunnel import Tunnel
     def on_url(url):

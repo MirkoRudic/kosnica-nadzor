@@ -1,9 +1,10 @@
 # Košnica Nadzor — stanje (01.12.2026)
 
-Verzija **0.14.1**. Računar u radionici `desktop-fk7e7jt`, `C:\Users\zzroz\Desktop\VAJB\kosnica-nadzor`, port 8800, git klon ovog repoa.
+Verzija **0.14.2**. Računar u radionici `desktop-fk7e7jt`, `C:\Users\zzroz\Desktop\VAJB\kosnica-nadzor`, port 8800, git klon ovog repoa.
 Nastavak u novom četu: pročitaj `AGENTS.md`, `SPECIFICATION.md`, ovaj fajl; pravila `vajb-osnova/RULES.md`.
 
 ## Poslednje urađeno
+- 0.14.2 (03.12): Telegram komanda `/ocistichat` — briše poruke iz grupe iz poslednjih 48 h (posle potvrde). Pamte se tek od ove verzije, pa starije poruke ne briše.
 - 0.14.1 (01.12): odluke posle QA — pauza i greška do 8 s jedna poruka, stop sa ekrana nije pauza, bez prekidača „Javi kad štampa počne“, update.py 1.4, izuzeci V5 i P1 u AGENTS.md.
 - 0.14.0 (01.12, pun QA, `QUALITY_REPORT.md`): F9 localguard (tuđa stranica više ne može da zaustavi štampu ni promeni token); Telegram veže samo grupu; neuspela pauza iz app ne utišava pauzu štampača; poruka kad štampač nestane dok je pauziran; dugme „Pogled kamere“ (kalibracija); dialog.js 1.2, base.css 1.4, appwindow.js 1.0 (desni klik); prvi testovi (`tests/`).
 - 0.13.6: ponovni pull kad ga prekine istovremena provera. 0.13.5: settingsnav.js 1.1.

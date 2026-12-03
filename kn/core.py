@@ -703,6 +703,16 @@ class Core:
             self.remember_place(pid, box, size, who)
             self.bot.edit_buttons(msg_id, self.buttons(pid, self.printers[pid].paused()))
             return "Zapamćeno: tu više ne javljam (Podešavanja → Mesta koja nisu problem)."
+        if act == "wipe":
+            n, total = self.bot.wipe()
+            import json
+            with self.lock:  # job message lists point to deleted messages now
+                self._msgs_file().write_text(json.dumps({}), encoding="utf-8")
+            log.info("chat wiped by %s", who)
+            return f"Obrisano poruka: {n} od {total}."
+        if act == "nowipe":
+            self.bot.delete([msg_id] if msg_id else [])
+            return "U redu, ništa nije obrisano."
         if act == "clean":
             pid, _, job = pid.partition(":")
             n = self._cleanup_job(pid, job)
@@ -784,6 +794,11 @@ class Core:
             self.bot.send(self.status_text())
         elif cmd == "slika":
             self.send_photos(list(self.printers))
+        elif cmd == "ocistichat":
+            n = len(self.bot.seen_ids())
+            self.bot.send(f"Obrisati sve poruke iz grupe iz poslednjih 48 h ({n})? Starije Telegram ne dozvoljava.",
+                          buttons=[[{"text": "Da, obriši", "callback_data": "wipe:"},
+                                    {"text": "Ne", "callback_data": "nowipe:"}]])
 
     def send_photos(self, pids):
         """Picture only of printers that work; the others get one line of text together."""

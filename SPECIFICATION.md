@@ -40,7 +40,7 @@ Svaka poruka: prvi red `Štampač: posao · sloj X/Y · N% · još T`, drugi red
 - Javljena promena postaje novo normalno → ista stvar se ne javlja ponovo.
 - „Nije problem“ → to mesto na slici tog štampača se više ne proverava (malo šire od okvira); dugme nestaje, odgovor „Zapamćeno“. Mesto se vidi u Podešavanjima sa slikom i može da se obriše. Najviše 20 mesta po štampaču (najstarije ispada).
 - „Obriši poruke“ → briše sve poruke o tom poslu iz grupe, i samu sebe (Telegram dozvoljava do 48 h).
-- Komande: `/slika` (slika samo štampača koji štampaju; ostali jedan red), `/status` (posao, temperature, „stanje redovno“), `/strana` („Strana nadzora:“ + link).
+- Komande: `/slika` (slika samo štampača koji štampaju; ostali jedan red), `/status` (posao, temperature, „stanje redovno“), `/strana` („Strana nadzora:“ + link), `/ocistichat` (pita „Obrisati sve poruke iz grupe iz poslednjih 48 h?“ → Da, obriši briše sve poruke iz grupe koje je bot video ili poslao u poslednjih 48 h, i tuđe; starije Telegram ne dozvoljava; za tuđe poruke bot mora biti administrator sa pravom brisanja).
 - Pauziraj i Zaustavi iz Telegrama traže potvrdu. Posle komande app čeka da štampač promeni stanje; ako ne promeni → poruka da nije prošla.
 
 ## 3. Provera slike
