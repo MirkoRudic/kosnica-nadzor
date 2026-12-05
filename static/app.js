@@ -270,6 +270,7 @@
     $("#sAutostart").checked = !!s.autostart;
     $("#sTray").checked = s.close_to_tray !== false;
     document.querySelectorAll("#settings .win").forEach((e) => (e.hidden = !s.windows || !s.local));
+    document.querySelectorAll("#settings .loc").forEach((e) => (e.hidden = !s.local));  // B1: not through the tunnel
     const vb = $("#verBox"); vb.textContent = ""; vv.section(vb, s.version);
     setText($("#logMb"), formatMb(s.log_mb));
     const t = lastState ? lastState.telegram : {};

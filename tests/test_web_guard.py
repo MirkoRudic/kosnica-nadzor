@@ -54,6 +54,21 @@ class GuardTest(unittest.TestCase):
               "Origin": "https://abc.trycloudflare.com", "Sec-Fetch-Site": "same-origin"}
         self.assertEqual(request(self.srv, "POST", "/api/cmd", {"printer": "k1", "action": "pause"}, ok)[0], 200)
 
+    def test_tunnel_cannot_unbind_relink_or_switch_off(self):
+        """B1 (QA 05.12): the bound group, the link key and the tunnel itself are changed only on the workshop PC."""
+        from kn import settings
+        s = settings.load(); s["remote_key"] = "K" * 32; s["remote"] = True
+        s["telegram"] = {"chat_id": -100111, "chat_name": "Radionica"}; settings.save(s)
+        ok = {"Host": "abc.trycloudflare.com", "Cf-Ray": "x", "Cookie": "kn_k=" + "K" * 32,
+              "Origin": "https://abc.trycloudflare.com", "Sec-Fetch-Site": "same-origin"}
+        for body in ({"unbind_telegram": True}, {"new_link": True}, {"remote": False}):
+            self.assertEqual(request(self.srv, "POST", "/api/settings", body, ok)[0], 403, body)
+        s = settings.load()
+        self.assertEqual(s["telegram"]["chat_id"], -100111)
+        self.assertEqual(s["remote_key"], "K" * 32)
+        self.assertTrue(s["remote"])
+        self.assertEqual(request(self.srv, "POST", "/api/settings", {"theme": "light"}, ok)[0], 200)
+
 
 if __name__ == "__main__":
     unittest.main()

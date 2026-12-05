@@ -135,7 +135,7 @@ details.arch .pname { font-weight: 600; }
 .about p { margin: 0; }
 .lic { display: grid; grid-template-columns: max-content 1fr max-content; gap: 4px 16px; font-size: 12px; }
 .more-body { display: flex; flex-direction: column; gap: 10px; }
-.more-body[hidden], .win[hidden] { display: none; }
+.more-body[hidden], .win[hidden], .loc[hidden] { display: none; }
 button.link { background: none; border: 0; padding: 0; height: auto; min-height: 0; color: var(--accent); font: inherit; cursor: pointer; align-self: flex-start; }
 button.link:hover { text-decoration: underline; background: none; }
 .danger-btn { color: var(--danger); }

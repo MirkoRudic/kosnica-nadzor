@@ -14,7 +14,7 @@ Prati 3D štampu na **K1 Max** i **K2 Plus** u radionici i javlja na Telegram (g
 - Ikonica → Otvori: strana Nadzora u sopstvenom prozoru app (WebView2; Edge bez adresne trake ako WebView2 nije dostupan). Ugasi: gasi app (vidi se samo na računaru u radionici).
 - X na prozoru → prozor se sakrije, nadzor radi dalje pored sata (Podešavanja → Windows → „Ostani pored sata kad se zatvori“, podrazumevano uključeno). Isključeno → X gasi app.
 - Telegram: bot se veže za prvu **grupu** koja pošalje `/start`; privatna poruka botu se ne veže.
-- Telefon: link iz Telegram grupe (`/strana`) otvara istu stranu preko tunela; bez linka sa ključem strana se ne otvara.
+- Telefon: link iz Telegram grupe (`/strana`) otvara istu stranu preko tunela; bez linka sa ključem strana se ne otvara. Sa telefona se ne mogu odvezati grupa, napraviti novi link ni isključiti pristup spolja (ta dugmad se tamo ne vide), kao ni ugasiti app ili menjati tokeni.
 
 ## 2. Telegram poruke
 Svaka poruka: prvi red `Štampač: posao · sloj X/Y · N% · još T`, drugi red šta se desilo, ispod slika i dugmad.
