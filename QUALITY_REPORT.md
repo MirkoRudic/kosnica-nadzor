@@ -7,7 +7,7 @@ Polazna verzija 0.14.2 (`main`, 4aa7a0f), popravke na grani `qa-2026-12-05` → 
 ## Ukratko
 | Nađeno | Potvrđeno | Popravljeno | Ostalo | Krugova |
 |---|---|---|---|---|
-| 55 nalaza od 5 pregledača + 6 P2 iz svežeg prolaza | 12 od 12 (+ K1, K2, K5 i P0 iz popravke modula, reprodukovani u krugu 2) | 13 | P2 spisak | 2 |
+| 54 nalaza od 5 pregledača + 6 P2 iz svežeg prolaza | 12 od 12 (+ K1, K2, K5 i P0 iz popravke modula, reprodukovani u krugu 2) | 13 | P2 spisak | 2 |
 
 ## Popravljeno (testova 18 → 44, svaki novi pada bez popravke)
 - **L1 (P1)** uzbuna se gubila posle prvog neuspelog slanja (429, timeout, 5xx, ime posla sa `<` ili `&`). Sada ponovno slanje, pa bez oblikovanja.
