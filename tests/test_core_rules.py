@@ -97,5 +97,20 @@ class PauseErrorOneMessageTest(unittest.TestCase):
         self.assertFalse(any("pauzirao" in m for m in sent), sent)
 
 
+class CleanButtonTest(unittest.TestCase):
+    """D1 (QA 05.12): "Obriši poruke" deletes the job's messages and its own message too (Mirko 25.11, AGENTS.md)."""
+    def test_button_message_deleted_too(self):
+        c, p = make()
+        deleted = []
+        c.bot.delete = lambda ids: deleted.extend(ids) or True
+        c.bot.edit_buttons = lambda *a: None
+        self.assertEqual(c.on_button("clean:k1:posao", "Mirko", msg_id=777), "Obrisano poruka: 1.")
+        self.assertEqual(deleted, [777])
+
+    def test_agents_md_matches(self):
+        from tests.helpers import ROOT
+        self.assertFalse("ta poruka ostaje" in (ROOT / "AGENTS.md").read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main()
