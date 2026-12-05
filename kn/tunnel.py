@@ -20,21 +20,27 @@ NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 
 
 class Tunnel:
+    POLL, RESTART_WAIT = 3, 5  # s
+
     def __init__(self, exe: Path, logfile: Path, port: int, on_url=None):
         self.exe, self.logfile, self.port, self.on_url = exe, logfile, port, on_url
         self.proc = None
         self.token = ""
         self.url = ""
         self._stop = False
+        self._gen = 0  # each start() is a new generation; an older watch thread sees it and ends (L2, QA 05.12)
+        self._lock = threading.Lock()
 
     def start(self, token: str = ""):
         self.stop()
-        self.token, self._stop, self.url = token, False, ""
-        if not self.exe.exists():
-            log.error("cloudflared missing: %s", self.exe)
-            return
-        self._spawn()
-        threading.Thread(target=self._watch, name="tunnel-watch", daemon=True).start()
+        with self._lock:
+            self.token, self._stop, self.url = token, False, ""
+            if not self.exe.exists():
+                log.error("cloudflared missing: %s", self.exe)
+                return
+            gen = self._gen
+            self._spawn()
+        threading.Thread(target=self._watch, args=(gen,), name="tunnel-watch", daemon=True).start()
 
     def _spawn(self):
         env = dict(os.environ)
@@ -50,9 +56,12 @@ class Tunnel:
                                      creationflags=NO_WINDOW)
         log.info("cloudflared started pid=%s", self.proc.pid)
 
-    def _watch(self):
-        back = 5
-        while not self._stop:
+    def _live(self, gen) -> bool:
+        return not self._stop and gen == self._gen
+
+    def _watch(self, gen):
+        back = self.RESTART_WAIT
+        while self._live(gen):
             p = self.proc
             if not self.token and p and p.poll() is None:
                 self._find_url()
@@ -60,9 +69,10 @@ class Tunnel:
                 log.error("cloudflared exited code=%s, restart in %s s", p.returncode, back)
                 time.sleep(back)
                 back = min(back * 2, 300)
-                if not self._stop:
-                    self._spawn()
-            time.sleep(3)
+                with self._lock:
+                    if self._live(gen):
+                        self._spawn()
+            time.sleep(self.POLL)
 
     def _find_url(self):
         try:
@@ -94,8 +104,10 @@ class Tunnel:
             return False
 
     def stop(self):
-        self._stop = True
-        p, self.proc = self.proc, None
+        with self._lock:
+            self._stop = True
+            self._gen += 1
+            p, self.proc = self.proc, None
         if p and p.poll() is None:
             p.terminate()
             try:
