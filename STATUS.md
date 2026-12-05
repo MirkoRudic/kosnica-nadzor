@@ -1,9 +1,10 @@
 # Košnica Nadzor — stanje (05.12.2026)
 
-Verzija **0.14.3**. Računar u radionici `desktop-fk7e7jt`, `C:\Users\zzroz\Desktop\VAJB\kosnica-nadzor`, port 8800, git klon ovog repoa.
+Verzija **0.14.4**. Računar u radionici `desktop-fk7e7jt`, `C:\Users\zzroz\Desktop\VAJB\kosnica-nadzor`, port 8800, git klon ovog repoa.
 Nastavak u novom četu: pročitaj `AGENTS.md`, `SPECIFICATION.md`, ovaj fajl; pravila `vajb-osnova/RULES.md`.
 
 ## Poslednje urađeno
+- 0.14.4 (05.12, QA 05.12 krug 2): kartice odmah ispod zaglavlja (K1); zaglavlje pokazuje „Telegram nije povezan“ kad Telegram ne odgovara ili slanje ne uspe (K2); dugmad sa Telegrama vezana za posao — stari/završen posao → „Taj posao je završen.“ (K5); spolja zabranjeni start sa Windows-om i „Ostani pored sata“ (B4); localguard 1.2 — link `/?k=` sa tuđe stranice (Telegram Web) se otvara (bio 403).
 - 0.14.3 (05.12, QA 05.12, grana `qa-2026-12-05`): Telegram šalje ponovo posle 429/5xx/timeout i bez HTML-a posle greške parsiranja (L1); tunel bez viška niti i cloudflared procesa (L2); update.py 1.5 — pad pip-a vraća kod i ne restartuje (L3); spolja se ne mogu odvezati grupa, novi link ni tunel (B1); appwindow 1.4, base.css 1.5, localguard 1.1, `allow_foreground` pre `/api/show` (PR1); restart čeka slobodan port (PR2); AGENTS/ATTEMPTS usklađeni (D1, D6). Nije provereno na Windows-u: `allow_foreground`/prozor napred, `taskkill` starog pid-a, `SO_EXCLUSIVEADDRUSE` bind proba, `git reset --keep` sa zaključanim .ico.
 - 0.14.2 (03.12): Telegram komanda `/ocistichat` — briše poruke iz grupe iz poslednjih 48 h (posle potvrde). Pamte se tek od ove verzije, pa starije poruke ne briše.
 - 0.14.1 (01.12): odluke posle QA — pauza i greška do 8 s jedna poruka, stop sa ekrana nije pauza, bez prekidača „Javi kad štampa počne“, update.py 1.4, izuzeci V5 i P1 u AGENTS.md.
@@ -27,8 +28,8 @@ Nastavak u novom četu: pročitaj `AGENTS.md`, `SPECIFICATION.md`, ovaj fajl; pr
 - `materialStatus == 1` = nema filamenta (izmereno na K1).
 
 ## Otvoreno
-- localguard 1.1 odbija i GET sa tuđe stranice: link sa ključem otvoren sa tuđe stranice (npr. Telegram Web, `Sec-Fetch-Site: cross-site`) dobija 403. Šta šalje Telegram aplikacija na telefonu — nije provereno.
-- QA 05.12 P2 nalazi (PR3–PR6) nisu rađeni u ovom krugu.
+- Šta šalje Telegram aplikacija na telefonu pri otvaranju linka — nije provereno (Telegram Web radi od 0.14.4).
+- QA 05.12 P2 nalazi (PR3–PR6, K3, K4, K6–K13) nisu rađeni.
 - Da li vratiti pauzu za strani predmet.
 - Kalibracija pogleda K1 — čeka projekat sa više predmeta po ploči, visokih ≥ 2 cm.
 - Edge mini meni: `ugasi_mini_meni.vbs` u VAJB folderu traži administratora — Mirko pokreće sam.

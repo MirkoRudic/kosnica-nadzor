@@ -14,3 +14,4 @@ Format: datum / verzija — šta je probano → **radi / ne radi / delimično** 
 - 27.11 / 0.9.2 — model koji sam uči šta je greška → **odbačeno pre probe** — traži stotine primera, imamo desetak; učenje = zapamćena mesta „Nije problem“.
 - 27.11 / 0.9.2 — `ugasi_mini_meni.vbs` (gašenje Edge mini menija) bez administratora → **ne radi** — traži administratora; Mirko pokreće sam.
 - 27.11 / 0.9.2 — auto-login posle nestanka struje → **ne radi** — lozinka Microsoft naloga ne prolazi.
+- 05.12 / 0.14.3 — localguard 1.1 (i GET sa tuđe stranice) → **delimično** — zatvorio CSRF preko GET-a, ali link `/?k=` kliknut u Telegram Web-u dobijao 403; 0.14.4 localguard 1.2 pušta samo GET navigaciju najvišeg nivoa na `/` (QA 05.12 krug 2).
