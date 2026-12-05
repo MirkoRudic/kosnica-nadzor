@@ -36,7 +36,8 @@ class Bot:
         self.get_chat, self.set_chat = get_chat, set_chat
         self.on_command, self.on_button = on_command, on_button
         self.offset = 0
-        self.ok = False
+        self.ok = False        # polling reaches Telegram (getMe / getUpdates)
+        self.send_ok = True    # the last message went out (K2, QA 05.12)
         self.name = ""
         self._stop = False
         self.seen_file = None  # set by the launcher: data/tg_sve.json, ids of messages in the group (/ocistichat)
@@ -54,6 +55,10 @@ class Bot:
 
     def stop(self):
         self._stop = True
+
+    def connected(self) -> bool:
+        """For the header: green only while Telegram answers and alerts go out."""
+        return self.ok and self.send_ok
 
     def _scrub(self, e) -> str:
         return str(e).replace(self.token, "<token>") if self.token else str(e)
@@ -99,6 +104,7 @@ class Bot:
             try:
                 mid = self._send_once(text if html_mode else html.unescape(_TAGS.sub("", text)), photo, buttons, html_mode)
                 self._remember(mid)
+                self.send_ok = True
                 return mid
             except TgError as e:
                 err = self._scrub(e)
@@ -112,6 +118,7 @@ class Bot:
                     wait = self.RETRY_WAIT[min(attempt, len(self.RETRY_WAIT) - 1)]
                 else:
                     log.error("send failed: %s", err)
+                    self.send_ok = False
                     return 0
             except Exception as e:  # timeout, connection, broken JSON: try again
                 err, wait = self._scrub(e), self.RETRY_WAIT[min(attempt, len(self.RETRY_WAIT) - 1)]
@@ -120,6 +127,7 @@ class Bot:
             log.warning("send attempt %d failed: %s; again in %s s", attempt + 1, err, wait)
             time.sleep(wait)
         log.error("send failed after %d attempts: %s", len(self.RETRY_WAIT) + 1, err)
+        self.send_ok = False
         return 0
 
     def _send_once(self, text, photo, buttons, html_mode) -> int:
@@ -234,7 +242,7 @@ class Bot:
                 if not self.ok:
                     me = self._call("getMe")
                     self.name = me.get("username", "")
-                    self.ok = True
+                    self.ok = self.send_ok = True
                     log.info("bot @%s connected", self.name)
                     try:
                         self._call("setMyCommands", {"commands": [
@@ -253,7 +261,7 @@ class Bot:
             except Exception as e:
                 if self.ok:
                     log.warning("poll error: %s", self._scrub(e))
-                self.ok = "Unauthorized" not in str(e) and self.ok
+                self.ok = False  # K2: Telegram not reachable - the header shows it; getMe again when it answers
                 time.sleep(back)
                 back = min(back * 2, 60)
 

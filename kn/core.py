@@ -948,7 +948,7 @@ class Core:
             if time.strftime("%Y-%m-%d", time.localtime(e["t"])) != today:
                 e["time"] = time.strftime("%d.%m. %H:%M", time.localtime(e["t"]))
         return {"printers": out, "events": ev[::-1],
-                "telegram": {"ok": bool(self.bot and self.bot.ok), "name": self.bot.name if self.bot else "",
+                "telegram": {"ok": bool(self.bot and self.bot.connected()), "name": self.bot.name if self.bot else "",
                              "token": bool(self.bot and self.bot.token),
                              "chat": (settings.load()["telegram"].get("chat_name")
                                       or getattr(self.bot, "title", "") or "grupa")
