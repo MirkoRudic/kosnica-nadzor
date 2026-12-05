@@ -1,4 +1,5 @@
 """Košnica Nadzor core: printers + cameras + checks + alerts + commands."""
+import hashlib
 import html
 import re
 import threading
@@ -304,11 +305,27 @@ class Core:
         ok, b = cv2.imencode(".jpg", f, [cv2.IMWRITE_JPEG_QUALITY, 85])
         return b.tobytes() if ok else b""
 
-    @staticmethod
-    def buttons(pid, paused=False):
-        first = {"text": "Nastavi", "callback_data": f"resume:{pid}"} if paused else \
-            {"text": "Pauziraj", "callback_data": f"pause:{pid}"}
-        return [[first, {"text": "Zaustavi", "callback_data": f"stop:{pid}"}]]
+    def _job_key(self, pid) -> str:
+        """The current job in button data (K5): a button acts only on the job its message is about.
+        Telegram allows 64 bytes of data, so a long printId is shortened."""
+        job = str(self.track.get(pid, {}).get("print_id") or "")
+        return job if len(job) <= 40 else hashlib.sha1(job.encode()).hexdigest()[:12]
+
+    def buttons(self, pid, paused=False):
+        tail = f"{pid}:{self._job_key(pid)}"
+        first = {"text": "Nastavi", "callback_data": f"resume:{tail}"} if paused else \
+            {"text": "Pauziraj", "callback_data": f"pause:{tail}"}
+        return [[first, {"text": "Zaustavi", "callback_data": f"stop:{tail}"}]]
+
+    def _job_over(self, pid, job, msg_id) -> bool:
+        """K5: the message's job is not the one printing now (or nothing prints). Buttons from before 0.14.4
+        carry no job: then the message must be one of the current job's messages."""
+        p, cur = self.printers[pid], self._job_key(pid)
+        if job:
+            other = job != cur
+        else:
+            other = not (msg_id and cur and msg_id in self._msgs().get(f"{pid}:{self.track[pid].get('print_id')}", []))
+        return other or (p.online and not (p.printing() or p.paused()))
 
     # ---------- printer status changes ----------
     def _on_change(self, p: Printer, old: dict, new: dict):
@@ -702,7 +719,8 @@ class Core:
             except (ValueError, AssertionError):
                 return "Ne razumem dugme."
             self.remember_place(pid, box, size, who)
-            self.bot.edit_buttons(msg_id, self.buttons(pid, self.printers[pid].paused()))
+            self.bot.edit_buttons(msg_id, None if self._job_over(pid, "", msg_id) else
+                                  self.buttons(pid, self.printers[pid].paused()))
             return "Zapamćeno: tu više ne javljam (Podešavanja → Mesta koja nisu problem)."
         if act == "wipe":
             n, total = self.bot.wipe()
@@ -723,12 +741,17 @@ class Core:
             else:
                 self.bot.edit_buttons(msg_id, None)
             return f"Obrisano poruka: {n}."
+        pid, _, job = pid.partition(":")
         if pid not in self.printers:
             return "Nepoznat štampač."
         name = self.printers[pid].name
+        if act in ("pause", "pauseok", "resume", "stop", "stopok", "no") and self._job_over(pid, job, msg_id):
+            self.bot.edit_buttons(msg_id, None)  # K5: never acts on a job that started later
+            return "Taj posao je završen."
+        tail = f"{pid}:{self._job_key(pid)}"
         if act == "pause":  # confirmation row in place of the buttons, like Zaustavi
-            self.bot.edit_buttons(msg_id, [[{"text": "Da, pauziraj", "callback_data": f"pauseok:{pid}"},
-                                            {"text": "Ne", "callback_data": f"no:{pid}"}]])
+            self.bot.edit_buttons(msg_id, [[{"text": "Da, pauziraj", "callback_data": f"pauseok:{tail}"},
+                                            {"text": "Ne", "callback_data": f"no:{tail}"}]])
             return f"{name}: potvrdi pauzu."
         if act in ("pauseok", "resume"):
             act = "pause" if act == "pauseok" else act
@@ -737,8 +760,8 @@ class Core:
                 self.bot.edit_buttons(msg_id, self.buttons(pid, act == "pause"))
             return r
         if act == "stop":
-            self.bot.edit_buttons(msg_id, [[{"text": "Da, zaustavi", "callback_data": f"stopok:{pid}"},
-                                            {"text": "Ne", "callback_data": f"no:{pid}"}]])
+            self.bot.edit_buttons(msg_id, [[{"text": "Da, zaustavi", "callback_data": f"stopok:{tail}"},
+                                            {"text": "Ne", "callback_data": f"no:{tail}"}]])
             return f"{name}: potvrdi zaustavljanje."
         if act == "stopok":
             r = self.command(pid, "stop", who, msg_id)

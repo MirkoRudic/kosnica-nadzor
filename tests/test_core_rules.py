@@ -112,5 +112,56 @@ class CleanButtonTest(unittest.TestCase):
         self.assertFalse("ta poruka ostaje" in (ROOT / "AGENTS.md").read_text(encoding="utf-8"))
 
 
+class StaleButtonTest(unittest.TestCase):
+    """K5 (QA 05.12): a button on a message about job A must not pause or stop job B that started later."""
+    def setUp(self):
+        self.c, self.p = make()
+        self.rows = []
+        self.c.bot.edit_buttons = lambda mid, rows: self.rows.append(rows)
+
+    def _data(self, rows, text):
+        return next(b["callback_data"] for r in rows for b in r if b["text"] == text)
+
+    def _press(self, rows, first, confirm):
+        """first button, then the confirmation button that replaced the row on the same message"""
+        r = self.c.on_button(self._data(rows, first), "Mirko", 1)
+        if not self.rows or not self.rows[-1]:
+            return r
+        conf = [b for row in self.rows[-1] for b in row if b["text"] == confirm]
+        return self.c.on_button(conf[0]["callback_data"], "Mirko", 1) if conf else r
+
+    def test_old_job_button_does_nothing_on_new_job(self):
+        self.p.push(state=1, printId="A", printFileName="/x/a.gcode"); tg()
+        rows_a = self.c.buttons("k1")                       # message about job A (e.g. temperature)
+        self.p.push(state=2, printJobTime=60); tg()         # A done
+        self.p.push(state=1, printId="B", printFileName="/x/b.gcode"); tg()
+        for first, confirm in (("Zaustavi", "Da, zaustavi"), ("Pauziraj", "Da, pauziraj")):
+            r = self._press(rows_a, first, confirm)
+            self.assertEqual(self.p.cmds, [], (first, r))
+            self.assertIn("završen", r)
+
+    def test_finished_job_button_does_nothing(self):
+        self.p.push(state=1, printId="A", printFileName="/x/a.gcode"); tg()
+        rows_a = self.c.buttons("k1")
+        self.p.push(state=2, printJobTime=60); tg()
+        r = self._press(rows_a, "Zaustavi", "Da, zaustavi")
+        self.assertEqual(self.p.cmds, [], r)
+
+    def test_current_job_button_still_works(self):
+        self.p.push(state=1, printId="B", printFileName="/x/b.gcode"); tg()
+        self._press(self.c.buttons("k1"), "Zaustavi", "Da, zaustavi")
+        self.assertEqual(self.p.cmds, ["stop"])
+
+    def test_button_without_job_only_on_current_jobs_message(self):
+        """buttons sent before 0.14.4 (stop:k1): only a message remembered for the current job may act"""
+        import json
+        self.p.push(state=1, printId="B", printFileName="/x/b.gcode"); tg()
+        (self.c.data / "tg_poruke.json").write_text(json.dumps({"k1:A": [1], "k1:B": [2]}), encoding="utf-8")
+        self.assertIn("završen", self.c.on_button("stop:k1", "Mirko", 1))
+        self.c.on_button("stop:k1", "Mirko", 2)
+        self.c.on_button(self._data(self.rows[-1], "Da, zaustavi"), "Mirko", 2)
+        self.assertEqual(self.p.cmds, ["stop"])
+
+
 if __name__ == "__main__":
     unittest.main()
