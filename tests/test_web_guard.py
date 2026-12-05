@@ -81,6 +81,27 @@ class GuardTest(unittest.TestCase):
         s = settings.load()
         self.assertTrue(s["autostart"] and s["close_to_tray"])
 
+    def test_link_from_another_site_opens_page(self):
+        """QA 05.12 krug 2: the /?k= link clicked in Telegram Web (a top-level navigation from another site)
+        opens the page; nothing else from another site gets in."""
+        from kn import settings
+        s = settings.load(); s["remote_key"] = "K" * 32; settings.save(s)
+        nav = {"Host": "abc.trycloudflare.com", "Cf-Ray": "x", "Sec-Fetch-Site": "cross-site",
+               "Sec-Fetch-Mode": "navigate", "Sec-Fetch-Dest": "document", "Sec-Fetch-User": "?1"}
+        self.assertEqual(request(self.srv, "GET", "/?k=" + "K" * 32, headers=nav)[0], 303)
+        key = {**nav, "Cookie": "kn_k=" + "K" * 32}
+        self.assertEqual(request(self.srv, "GET", "/", headers=key)[0], 200)          # after the redirect
+        self.assertEqual(request(self.srv, "GET", "/?k=wrong", headers=nav)[0], 403)  # wrong key: no page
+        self.assertEqual(request(self.srv, "GET", "/api/settings", headers=key)[0], 403)
+        self.assertEqual(request(self.srv, "GET", "/", headers={**key, "Sec-Fetch-Mode": "no-cors",
+                                                                "Sec-Fetch-Dest": "image"})[0], 403)
+        self.assertEqual(request(self.srv, "GET", "/", headers={**key, "Sec-Fetch-Dest": "iframe"})[0], 403)
+        self.assertEqual(request(self.srv, "POST", "/api/cmd", {"printer": "k1", "action": "stop"},
+                                 {**key, "Origin": "https://evil.example"})[0], 403)
+        self.assertNotIn(("k1", "stop"), self.core.commands)
+        local = {k: v for k, v in nav.items() if not k.startswith("Cf") and k != "Host"}
+        self.assertEqual(request(self.srv, "GET", "/", headers=local)[0], 200)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -52,6 +52,40 @@ class RemoteUiTest(unittest.TestCase):
         out = self.visible(False)
         self.assertTrue(out["#tgUnbind"] and out["#cfNew"], out)
 
+    def test_link_clicked_on_another_site_opens_page(self):
+        """QA 05.12 krug 2 (localguard 1.2): the /?k= link clicked on another site (Telegram Web) opens the page
+        in a real browser (cross-site top-level navigation; with 1.1 it was 403)."""
+        import threading
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        link = f"{self.url}?k={'K' * 32}"
+
+        class Other(BaseHTTPRequestHandler):
+            def do_GET(self):
+                b = f'<a id="l" href="{link}">link</a>'.encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html")
+                self.send_header("Content-Length", str(len(b)))
+                self.end_headers()
+                self.wfile.write(b)
+
+            def log_message(self, *a):
+                pass
+
+        other = ThreadingHTTPServer(("127.0.0.1", 0), Other)  # localhost vs 127.0.0.1 = another site
+        threading.Thread(target=other.serve_forever, daemon=True).start()
+        try:
+            with sync_playwright() as p:
+                b = p.chromium.launch()
+                page = b.new_context(extra_http_headers={"Cf-Ray": "x"}).new_page()
+                page.goto(f"http://localhost:{other.server_address[1]}/")
+                with page.expect_navigation():
+                    page.click("#l")
+                page.wait_for_selector("#btnSettings")
+                self.assertEqual(page.url, self.url)
+                b.close()
+        finally:
+            other.shutdown()
+
 
 if __name__ == "__main__":
     unittest.main()

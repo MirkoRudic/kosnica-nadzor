@@ -76,7 +76,8 @@ def make_server(core, port, on_shutdown, on_secret, on_remote, app=None):
             if self._remote() and origin and (site == "same-origin" or
                                               origin.split("://", 1)[-1].lower() == (h.get("Host") or "").lower()):
                 origin = None
-            why = localguard.check(host, self.command, origin, site)
+            why = localguard.check(host, self.command, origin, site, h.get("Sec-Fetch-Mode"), h.get("Sec-Fetch-Dest"),
+                                   urlsplit(self.path).path, pages=("/",))  # the /?k= link from Telegram Web
             if why:
                 log.warning("refused %s %s: %s", self.command, self.path, why)
             return why
