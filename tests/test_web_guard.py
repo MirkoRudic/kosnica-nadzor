@@ -69,6 +69,18 @@ class GuardTest(unittest.TestCase):
         self.assertTrue(s["remote"])
         self.assertEqual(request(self.srv, "POST", "/api/settings", {"theme": "light"}, ok)[0], 200)
 
+    def test_tunnel_cannot_change_windows_start_or_tray(self):
+        """B4 (QA 05.12): start with Windows and "stay by the clock" are the workshop PC's, like B1."""
+        from kn import settings
+        s = settings.load(); s["remote_key"] = "K" * 32; s["autostart"] = True; s["close_to_tray"] = True
+        settings.save(s)
+        ok = {"Host": "abc.trycloudflare.com", "Cf-Ray": "x", "Cookie": "kn_k=" + "K" * 32,
+              "Origin": "https://abc.trycloudflare.com", "Sec-Fetch-Site": "same-origin"}
+        for body in ({"autostart": False}, {"close_to_tray": False}):
+            self.assertEqual(request(self.srv, "POST", "/api/settings", body, ok)[0], 403, body)
+        s = settings.load()
+        self.assertTrue(s["autostart"] and s["close_to_tray"])
+
 
 if __name__ == "__main__":
     unittest.main()

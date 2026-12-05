@@ -179,8 +179,10 @@ def make_server(core, port, on_shutdown, on_secret, on_remote, app=None):
                         core.event(pid, "info", "označeno da je sve u redu, slika se ne prijavljuje 30 min", tg=False)
                     return self._send(200, {"ok": True})
                 if path == "/api/settings":
-                    # B1 (QA 05.12): who gets the alerts and links, and the tunnel itself - only on the workshop PC
-                    if self._remote() and (b.get("unbind_telegram") or b.get("new_link") or "remote" in b):
+                    # B1 (QA 05.12): who gets the alerts and links, and the tunnel itself - only on the workshop PC;
+                    # B4: start with Windows and X-to-tray too (the Windows section is hidden there already)
+                    if self._remote() and (b.get("unbind_telegram") or b.get("new_link") or
+                                           any(k in b for k in ("remote", "autostart", "close_to_tray"))):
                         return self._send(403, {"error": "Samo sa računara u radionici."})
                     s = settings.load()
                     for k in ("detect", "sensitivity", "keep_photos", "theme", "remote", "close_to_tray"):
