@@ -1,4 +1,4 @@
-"""VAJB appwindow 1.3 - the app's own window (WebView2 through pywebview) instead of Edge --app (P3).
+"""VAJB appwindow 1.4 - the app's own window (WebView2 through pywebview) instead of Edge --app (P3).
 
 Why: Edge --app closes on X at once (no "Save changes?"), the launcher has to find its window by title,
 and Edge options (mini menu, writing assistant) are undocumented. Our own window can stop X and ask,
@@ -8,6 +8,8 @@ hide to the tray, and has no Edge menus (default context menu and browser keys a
     if appwindow.available():                     # pywebview + WebView2 runtime; else keep Edge --app
         appwindow.run(url, title, icon, DATA / "webview", hidden=False, closing=on_closing)   # main thread, blocks
     appwindow.show() / hide() / visible() / destroy() / js("code")    # from any thread
+    appwindow.show(maximize=True)                 # double click on a file: in front and maximized
+    appwindow.allow_foreground(pid)               # second start (launcher), before /api/show: lets the app take focus
 
 closing() runs on the window's thread when X is pressed: return False to keep the window open.
 It must not call show/hide/js itself (they wait for that same thread): start a thread for that.
@@ -18,6 +20,9 @@ It must not call show/hide/js itself (they wait for that same thread): start a t
 update waited 30 s and gave up): destroy is now tried up to 3 times and never blocks the caller for more than ~6 s.
 If it still did not close (a window started hidden and never shown), destroy() returns False: the app finishes its
 shutdown itself from that thread and leaves with hardexit.exit() (Košnica Nadzor nadzor.pyw `finish`).
+1.4 (04.12.2026, PDFactory): show() brings the window in front (it opened behind other windows: Windows does not let
+a background process take focus) and show(maximize=True) maximizes it. The second start, which Windows did let take
+focus, passes that right on with allow_foreground(pid of the running app) before it calls /api/show.
 """
 import ctypes
 import re
@@ -99,16 +104,78 @@ def _set_icon(icon):
         log.warning("window icon: %s", e)
 
 
-def show():
+def _hwnd():
+    try:
+        return int(_win.native.Handle.ToInt64())
+    except Exception as e:
+        log.warning("window handle: %s", e)
+        return 0
+
+
+def _front(hwnd, maximize):
+    """Restore / maximize and put the window in front. SetForegroundWindow from a background process only flashes
+    the taskbar button, so the thread input is joined with the current foreground window for that one call."""
+    from ctypes import wintypes
+    u, k = ctypes.windll.user32, ctypes.windll.kernel32
+    u.GetForegroundWindow.restype = wintypes.HWND
+    u.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.c_void_p]
+    for f in (u.ShowWindow, u.SetForegroundWindow, u.BringWindowToTop, u.IsIconic, u.IsZoomed, u.SetActiveWindow):
+        f.argtypes = [wintypes.HWND] + ([ctypes.c_int] if f is u.ShowWindow else [])
+    if maximize:
+        u.ShowWindow(hwnd, 3)                              # SW_MAXIMIZE
+    elif u.IsIconic(hwnd):
+        u.ShowWindow(hwnd, 9)                              # SW_RESTORE
+    fg = u.GetForegroundWindow()
+    if fg == hwnd:
+        return True
+    me = k.GetCurrentThreadId()
+    other = u.GetWindowThreadProcessId(fg, None) if fg else 0
+    joined = bool(other and other != me and u.AttachThreadInput(me, other, True))
+    try:
+        u.BringWindowToTop(hwnd)
+        u.SetForegroundWindow(hwnd)
+        u.SetActiveWindow(hwnd)
+    finally:
+        if joined:
+            u.AttachThreadInput(me, other, False)
+    if u.GetForegroundWindow() != hwnd:                    # last resort: a key press gives the process the right
+        u.keybd_event(0x12, 0, 0, 0)                       # Alt down / up
+        u.keybd_event(0x12, 0, 2, 0)
+        u.SetForegroundWindow(hwnd)
+    ok = u.GetForegroundWindow() == hwnd
+    if not ok:
+        log.warning("window not in front (Windows kept the focus elsewhere)")
+    return ok
+
+
+def show(maximize: bool = False):
+    """Shows the window in front; maximize=True also maximizes it (a file was opened from Windows)."""
     global _visible, _shown_once
     if not _win:
         return False
     _win.show()
     if not _shown_once:
-        _win.maximize()
+        maximize = True
         _shown_once = True
     _visible = True
+    h = _hwnd()
+    if h:
+        try:
+            _front(h, maximize)
+        except Exception as e:
+            log.warning("front: %s", e)
+    elif maximize:
+        _win.maximize()
     return True
+
+
+def allow_foreground(pid=None):
+    """Called by a process Windows started in the foreground (double click): lets the running app (pid, or any
+    process when None) take the focus with show(). Without it Windows keeps the focus on Explorer."""
+    try:
+        ctypes.windll.user32.AllowSetForegroundWindow(int(pid) if pid else -1)   # ASFW_ANY = -1
+    except Exception as e:
+        log.warning("allow foreground: %s", e)
 
 
 def hide():

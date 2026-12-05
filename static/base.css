@@ -1,4 +1,4 @@
-/* VAJB base.css 1.4 - RULES.md UI1, UI4, UI8, UI12. Load before the app's own CSS. */
+/* VAJB base.css 1.5 - RULES.md UI1, UI4, UI8, UI12. Menus (.aw-menu) sit above dialogs (.vd-overlay 1000): a menu opened from a dialog must show. Load before the app's own CSS. */
 
 :root, [data-theme="dark"] {
   --bg: #121316; --surface: #1a1c20; --border: #2a2d33; --text: #e8e9eb; --muted: #9a9ea6;
@@ -59,7 +59,7 @@ body.vd-lock { overflow: hidden; }
   border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.4); z-index: 950; }
 
 /* appwindow.js: the app's own right-click menu (P3) */
-.aw-menu { position: fixed; z-index: 900; min-width: 210px; padding: 6px; display: flex; flex-direction: column; gap: 2px;
+.aw-menu { position: fixed; z-index: 1100; min-width: 210px; padding: 6px; display: flex; flex-direction: column; gap: 2px;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 12px 32px rgba(0,0,0,.45); }
 .aw-menu button { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; background: transparent; border: 0;
   border-radius: 6px; color: var(--text); text-align: left; cursor: pointer; }

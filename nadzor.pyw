@@ -28,11 +28,14 @@ applog.auto_trim(500)
 
 
 def health():
+    """pid of the running app (0 = none answers): show_running and the restart need it (P3, V2)."""
+    import json as _json
     try:
         with urllib.request.urlopen(URL + "health", timeout=1) as r:
-            return b"kosnica-nadzor" in r.read()
+            d = _json.loads(r.read())
+        return int(d.get("pid") or 1) if d.get("app") == "kosnica-nadzor" else 0
     except Exception:
-        return False
+        return 0
 
 
 def focus_window():
@@ -181,8 +184,13 @@ def stop_running():
 
 
 def show_running():
-    """The running app has its own window (appwindow): ask it to come forward (also from the tray)."""
+    """The running app has its own window (appwindow): ask it to come forward (also from the tray).
+    Windows let this process (double click) take focus; allow_foreground passes that right on (P3, appwindow 1.4)."""
     try:
+        from kn import appwindow
+        pid = health()
+        if pid:
+            appwindow.allow_foreground(pid)
         req = urllib.request.Request(URL + "api/show", data=b"{}", headers={"Content-Type": "application/json"}, method="POST")
         with urllib.request.urlopen(req, timeout=3) as r:
             return b'"ok": true' in r.read()
