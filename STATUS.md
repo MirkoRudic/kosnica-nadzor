@@ -1,17 +1,14 @@
-# Košnica Nadzor — stanje (01.12.2026)
+# Košnica Nadzor — stanje (05.12.2026)
 
-Verzija **0.14.2**. Računar u radionici `desktop-fk7e7jt`, `C:\Users\zzroz\Desktop\VAJB\kosnica-nadzor`, port 8800, git klon ovog repoa.
+Verzija **0.14.3**. Računar u radionici `desktop-fk7e7jt`, `C:\Users\zzroz\Desktop\VAJB\kosnica-nadzor`, port 8800, git klon ovog repoa.
 Nastavak u novom četu: pročitaj `AGENTS.md`, `SPECIFICATION.md`, ovaj fajl; pravila `vajb-osnova/RULES.md`.
 
 ## Poslednje urađeno
+- 0.14.3 (05.12, QA 05.12, grana `qa-2026-12-05`): Telegram šalje ponovo posle 429/5xx/timeout i bez HTML-a posle greške parsiranja (L1); tunel bez viška niti i cloudflared procesa (L2); update.py 1.5 — pad pip-a vraća kod i ne restartuje (L3); spolja se ne mogu odvezati grupa, novi link ni tunel (B1); appwindow 1.4, base.css 1.5, localguard 1.1, `allow_foreground` pre `/api/show` (PR1); restart čeka slobodan port (PR2); AGENTS/ATTEMPTS usklađeni (D1, D6). Nije provereno na Windows-u: `allow_foreground`/prozor napred, `taskkill` starog pid-a, `SO_EXCLUSIVEADDRUSE` bind proba, `git reset --keep` sa zaključanim .ico.
 - 0.14.2 (03.12): Telegram komanda `/ocistichat` — briše poruke iz grupe iz poslednjih 48 h (posle potvrde). Pamte se tek od ove verzije, pa starije poruke ne briše.
 - 0.14.1 (01.12): odluke posle QA — pauza i greška do 8 s jedna poruka, stop sa ekrana nije pauza, bez prekidača „Javi kad štampa počne“, update.py 1.4, izuzeci V5 i P1 u AGENTS.md.
 - 0.14.0 (01.12, pun QA, `QUALITY_REPORT.md`): F9 localguard (tuđa stranica više ne može da zaustavi štampu ni promeni token); Telegram veže samo grupu; neuspela pauza iz app ne utišava pauzu štampača; poruka kad štampač nestane dok je pauziran; dugme „Pogled kamere“ (kalibracija); dialog.js 1.2, base.css 1.4, appwindow.js 1.0 (desni klik); prvi testovi (`tests/`).
-- 0.13.6: ponovni pull kad ga prekine istovremena provera. 0.13.5: settingsnav.js 1.1.
-- 0.13.4: favicon strane sa ikonicom app (P3).
-
-- 0.13.3: restart posle ažuriranja ne zapinje: ako se skriven prozor ne zatvori, app se gasi sama (nadzor.pyw `finish`, appwindow 1.3).
-- 0.13.0: Podešavanja u dve kolone (UI12, settingsnav.js 1.0), version.js 1.3 (svoj izgled dugmeta).
+- 0.13.x: ponovni pull, settingsnav 1.1, favicon (P3), restart ne zapinje (appwindow 1.3), Podešavanja u dve kolone, version.js 1.3.
 - 0.12.1: ikonica Nadzora u traci zadataka umesto Python ikonice (appwindow 1.2).
 - 0.12.0: nazivi grešaka štampača (`kn/errors.py`, ~100 kodova sa Creality wiki/foruma, 01.12); greška i pauza do 8 s razmaka = jedna poruka.
 - 0.11.0 (30.11): sopstveni prozor (WebView2, P3) umesto Edge --app; X sakriva prozor (podešavanje „Ostani pored sata kad se zatvori“). pywebview se instalira pri ažuriranju (requirements).
@@ -30,6 +27,8 @@ Nastavak u novom četu: pročitaj `AGENTS.md`, `SPECIFICATION.md`, ovaj fajl; pr
 - `materialStatus == 1` = nema filamenta (izmereno na K1).
 
 ## Otvoreno
+- localguard 1.1 odbija i GET sa tuđe stranice: link sa ključem otvoren sa tuđe stranice (npr. Telegram Web, `Sec-Fetch-Site: cross-site`) dobija 403. Šta šalje Telegram aplikacija na telefonu — nije provereno.
+- QA 05.12 P2 nalazi (PR3–PR6) nisu rađeni u ovom krugu.
 - Da li vratiti pauzu za strani predmet.
 - Kalibracija pogleda K1 — čeka projekat sa više predmeta po ploči, visokih ≥ 2 cm.
 - Edge mini meni: `ugasi_mini_meni.vbs` u VAJB folderu traži administratora — Mirko pokreće sam.
