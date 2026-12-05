@@ -1,9 +1,9 @@
-"""VAJB update 1.4 - update from inside the app via git (RULES.md V2, V3). Based on Ghostcut update.py.
+"""VAJB update 1.5 - update from inside the app via git (RULES.md V2, V3). Based on Ghostcut update.py.
 
     import update
     update.init(APP_DIR, version_file="app/version.py", launcher="myapp.pyw")
     update.check() -> {"ok", "behind", "version", "changes": [...], "local": [...]}
-    update.pull()  -> {"ok", "out", "changed"}
+    update.pull()  -> {"ok", "out", "changed"}; pip failed -> code back to before the pull, ok False   (1.5)
     update.restart()
     update.status(running) -> check() + "restart": code on disk is newer than the running server   (V3, 1.1)
     update.apply(running)  -> pull(); restarts if anything changed or the disk version differs      (V3, 1.1)
@@ -61,7 +61,7 @@ def check():
     m = re.search(r'VERSION\s*=\s*"([^"]+)"', remote or "")
     return {"ok": True, "behind": int(n) if n.strip().isdigit() else 0, "version": m.group(1) if m else "",
             "changes": [l.strip()[:400] for l in subj.splitlines() if l.strip()][:10],
-            "local": [x[3:] for x in st.splitlines() if x.strip()]}
+            "local": [x.split(None, 1)[-1] for x in st.splitlines() if x.strip()]}  # 1.5: git() strips, x[3:] cut a letter
 
 
 def pull():
@@ -85,7 +85,10 @@ def pull():
                                cwd=APP_DIR, capture_output=True, text=True, encoding="utf-8", errors="replace",
                                timeout=900, creationflags=NOWIN)
             res["out"] += "\n\npip: " + ((r.stdout + r.stderr).strip()[-800:] or "ok")
-            res["pip_error"] = bool(r.returncode)
+            if r.returncode:  # 1.5: new code without its packages would fail on the next start: go back
+                code, back = git("reset", "--keep", before)  # not --hard: a running app may hold a file (.ico)
+                log.error("pip failed, back to %s (reset code=%s %s): %s", before[:7], code, back[-200:], res["out"][-800:])
+                return {"ok": False, "pip_error": True, "changed": False, "out": res["out"]}
         log.info("updated %s -> %s (%d files)", before[:7], after[:7], len(files.splitlines()))
     return res
 
