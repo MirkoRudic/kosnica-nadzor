@@ -51,6 +51,19 @@ class LauncherTest(unittest.TestCase):
         self.assertIn(("allow", 4321), order)
         self.assertLess(order.index(("allow", 4321)), order.index("show"))
 
+    def test_restart_waits_for_free_port(self):
+        s = socket.socket()
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        s.bind(("127.0.0.1", PORT)); s.listen(1)   # an old server that holds the port and does not answer HTTP
+        try:
+            self.n.PORT_WAIT = 0.6
+            t = time.time()
+            self.assertFalse(self.n.stop_running())
+            self.assertGreater(time.time() - t, 0.5)
+        finally:
+            s.close()
+        self.assertTrue(self.n.stop_running())
+
 
 if __name__ == "__main__":
     unittest.main()

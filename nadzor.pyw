@@ -167,20 +167,53 @@ def read_env():
     return env
 
 
+PORT_WAIT = 15  # s: the old server stops answering /health before it lets the port go (V2)
+
+
+def port_free():
+    """Bind probe on our port, the same way the server binds (Windows: exclusive; elsewhere SO_REUSEADDR like
+    http.server, so a TIME_WAIT socket does not count as taken)."""
+    import socket
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        if sys.platform == "win32":
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        else:
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        s.bind(("127.0.0.1", PORT))
+        return True
+    except OSError:
+        return False
+    finally:
+        s.close()
+
+
 def stop_running():
-    """--restart (V2 update): ask the running server to stop (its window stays and reloads itself), wait for it."""
+    """--restart (V2 update): ask the running server to stop (its window stays and reloads itself), then wait
+    until the port is free (up to PORT_WAIT s); if the old process still holds it, end its pid.
+    Reference: vajb-osnova moduli/referenca/ghostcut/ghostcut.pyw stop_old. -> True when the port is free."""
     import json as _json
+    pid = health()
     try:
         req = urllib.request.Request(URL + "api/shutdown", data=_json.dumps({"keep_window": True}).encode(),
                                      headers={"Content-Type": "application/json"}, method="POST")
         urllib.request.urlopen(req, timeout=3).read()
     except Exception as e:
         log.info("restart: stop request: %s", e)
-    for _ in range(60):
-        if not health():
-            return
-        time.sleep(0.5)
-    log.warning("restart: old server still answers")
+    end = time.time() + PORT_WAIT
+    while time.time() < end:
+        if port_free():
+            return True
+        time.sleep(0.2)
+    if pid > 1 and pid != os.getpid() and sys.platform == "win32":
+        log.warning("restart: old server pid %s kept port %s for %s s, ending it", pid, PORT, PORT_WAIT)
+        subprocess.run(["taskkill", "/F", "/PID", str(pid)], capture_output=True, creationflags=0x08000000)
+        for _ in range(25):
+            if port_free():
+                return True
+            time.sleep(0.2)
+    log.error("restart: port %s still taken, new server not started", PORT)
+    return False
 
 
 def show_running():
@@ -203,7 +236,8 @@ def main():
     quiet = "--tiho" in sys.argv or restart
     if restart:
         log.info("restart requested")
-        stop_running()
+        if not stop_running():
+            return
     elif health():
         if not quiet and not show_running():
             open_window()
