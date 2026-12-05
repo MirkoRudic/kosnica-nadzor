@@ -42,6 +42,7 @@ Svaka poruka: prvi red `Štampač: posao · sloj X/Y · N% · još T`, drugi red
 - „Obriši poruke“ → briše sve poruke o tom poslu iz grupe, i samu sebe (Telegram dozvoljava do 48 h).
 - Komande: `/slika` (slika samo štampača koji štampaju; ostali jedan red), `/status` (posao, temperature, „stanje redovno“), `/strana` („Strana nadzora:“ + link), `/ocistichat` (pita „Obrisati sve poruke iz grupe iz poslednjih 48 h?“ → Da, obriši briše sve poruke iz grupe koje je bot video ili poslao u poslednjih 48 h, i tuđe; starije Telegram ne dozvoljava; za tuđe poruke bot mora biti administrator sa pravom brisanja).
 - Pauziraj i Zaustavi iz Telegrama traže potvrdu. Posle komande app čeka da štampač promeni stanje; ako ne promeni → poruka da nije prošla.
+- Kad Telegram ne primi poruku (previše poruka, greška servera, nema veze), app šalje ponovo do 3 puta (posle 2, 5 i 15 s; kod „previše poruka“ koliko Telegram kaže); ako Telegram ne razume oblikovanje (npr. čudno ime fajla), ista poruka ide bez podebljanja.
 
 ## 3. Provera slike
 - Gleda se samo ploča (Mirko 27.11): greda, šine, glava i odsjaji iznad ploče se ne gledaju. K2: ploča iz kalibracije pogleda, na trenutnoj visini. Bez kalibracije (K1): donjih 55 % slike.
@@ -54,7 +55,7 @@ Svaka poruka: prvi red `Štampač: posao · sloj X/Y · N% · još T`, drugi red
 
 ## 4. Strana
 - Po štampaču: uživo slika, Projekat (do trenutnog sloja: urađeno žuto, trenutni belo, ostalo sivo), sloj, dizna, ploča, do kraja; Pauziraj, Zaustavi.
-- Podešavanja (dve kolone: levo oblasti, desno opcije): Tema, provera slike (uključeno, osetljivost, sama pauzira štampu, Mesta koja nisu problem: slika · štampač · datum · Obriši), Telegram (grupa, javi kraj, probna poruka, odveži grupu), pristup spolja (stanje, Novi link), Dnevnik, Verzija (ažuriranje), Deinstaliraj.
+- Podešavanja (dve kolone: levo oblasti, desno opcije): Tema, provera slike (uključeno, osetljivost, sama pauzira štampu, Mesta koja nisu problem: slika · štampač · datum · Obriši), Telegram (grupa, javi kraj, probna poruka, odveži grupu), pristup spolja (stanje, Novi link), Dnevnik, Verzija (ažuriranje; ako instalacija paketa posle ažuriranja ne uspe, ostaje stara verzija i piše „Ažuriranje nije uspelo“), Deinstaliraj.
 - Arhiva slika događaja (poslednjih 300).
 
 ## Namerno ne radi
