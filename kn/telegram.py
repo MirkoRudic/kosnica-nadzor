@@ -4,8 +4,10 @@ Only outgoing connections (long polling) - nothing on the printer PC is opened t
 The token lives in .env (F6) and is never written to the log: errors are scrubbed of it.
 The first group that sends /start is bound (never a private chat); every other chat is ignored.
 """
+import html
 import json
 import os
+import re
 import threading
 import time
 import urllib.error
@@ -16,9 +18,19 @@ from . import applog
 
 log = applog.get("telegram")
 API = os.environ.get("KN_TG_API", "https://api.telegram.org") + "/bot{}/{}"
+_TAGS = re.compile(r"</?(?:b|i|u|s|code|pre|a)(?:\s[^>]*)?>")
+
+
+class TgError(RuntimeError):
+    """Telegram answered ok=false: error_code and retry_after (429) decide whether to send again."""
+    def __init__(self, desc, code=0, retry_after=0):
+        super().__init__(desc)
+        self.code, self.retry_after = code, retry_after
 
 
 class Bot:
+    RETRY_WAIT = (2, 5, 15)  # s between attempts after a timeout / 5xx (L1, QA 05.12)
+
     def __init__(self, token, get_chat, set_chat, on_command, on_button):
         self.token = token
         self.get_chat, self.set_chat = get_chat, set_chat
@@ -72,40 +84,58 @@ class Bot:
             new = (d.get("parameters") or {}).get("migrate_to_chat_id")
             if new:  # group became a supergroup (e.g. after making the bot an admin): new chat id
                 self._migrate(new)
-            raise RuntimeError(d.get("description", "telegram error"))
+            raise TgError(d.get("description", "telegram error"), int(d.get("error_code") or 0),
+                          int((d.get("parameters") or {}).get("retry_after") or 0))
         return d.get("result")
 
     # -- sending --
     def send(self, text, photo: bytes | None = None, buttons=None) -> int:
-        """-> message_id (0 = not sent)."""
+        """-> message_id (0 = not sent). An alert must not be lost on one failed call: 429 waits retry_after,
+        timeout / 5xx / broken answer waits RETRY_WAIT, a parse error is sent once more as plain text."""
+        if not (self.token and self.get_chat()):
+            return 0
+        html_mode, migrated = True, False
+        for attempt in range(len(self.RETRY_WAIT) + 1):
+            try:
+                mid = self._send_once(text if html_mode else html.unescape(_TAGS.sub("", text)), photo, buttons, html_mode)
+                self._remember(mid)
+                return mid
+            except TgError as e:
+                err = self._scrub(e)
+                if "upgraded to a supergroup" in err and not migrated:
+                    migrated, wait = True, 0  # chat id was just updated by _migrate: send once more
+                elif e.code == 400 and "parse entities" in err and html_mode:
+                    html_mode, wait = False, 0
+                elif e.code == 429:
+                    wait = min(e.retry_after or self.RETRY_WAIT[min(attempt, len(self.RETRY_WAIT) - 1)], 60)
+                elif e.code >= 500 or not e.code:
+                    wait = self.RETRY_WAIT[min(attempt, len(self.RETRY_WAIT) - 1)]
+                else:
+                    log.error("send failed: %s", err)
+                    return 0
+            except Exception as e:  # timeout, connection, broken JSON: try again
+                err, wait = self._scrub(e), self.RETRY_WAIT[min(attempt, len(self.RETRY_WAIT) - 1)]
+            if attempt == len(self.RETRY_WAIT):
+                break
+            log.warning("send attempt %d failed: %s; again in %s s", attempt + 1, err, wait)
+            time.sleep(wait)
+        log.error("send failed after %d attempts: %s", len(self.RETRY_WAIT) + 1, err)
+        return 0
+
+    def _send_once(self, text, photo, buttons, html_mode) -> int:
         chat = self.get_chat()
-        if not (self.token and chat):
-            return 0
-        markup = json.dumps({"inline_keyboard": buttons}) if buttons else None
-        try:
-            if photo:
-                d = {"chat_id": chat, "caption": text, "parse_mode": "HTML"}
-                if markup:
-                    d["reply_markup"] = markup
-                r = self._call("sendPhoto", d, {"photo": ("slika.jpg", photo)}, timeout=60)
-            else:
-                d = {"chat_id": chat, "text": text, "parse_mode": "HTML",
-                     "link_preview_options": {"is_disabled": True}}
-                if markup:
-                    d["reply_markup"] = json.loads(markup)
-                r = self._call("sendMessage", d)
-            mid = int((r or {}).get("message_id") or 1)
-            self._remember(mid)
-            return mid
-        except Exception as e:
-            if "upgraded to a supergroup" in str(e) and not getattr(self, "_retry", False):
-                self._retry = True  # chat id was just updated by _migrate: send once more
-                try:
-                    return self.send(text, photo, buttons)
-                finally:
-                    self._retry = False
-            log.error("send failed: %s", self._scrub(e))
-            return 0
+        mode = {"parse_mode": "HTML"} if html_mode else {}
+        if photo:
+            d = {"chat_id": chat, "caption": text, **mode}
+            if buttons:
+                d["reply_markup"] = json.dumps({"inline_keyboard": buttons})
+            r = self._call("sendPhoto", d, {"photo": ("slika.jpg", photo)}, timeout=60)
+        else:
+            d = {"chat_id": chat, "text": text, **mode, "link_preview_options": {"is_disabled": True}}
+            if buttons:
+                d["reply_markup"] = {"inline_keyboard": buttons}
+            r = self._call("sendMessage", d)
+        return int((r or {}).get("message_id") or 1)
 
     def group_link(self):
         """Link that opens the group: its invite link (the bot needs to be an admin to create one)."""

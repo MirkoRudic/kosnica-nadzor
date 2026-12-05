@@ -1,4 +1,5 @@
 """Košnica Nadzor core: printers + cameras + checks + alerts + commands."""
+import html
 import re
 import threading
 import time
@@ -286,7 +287,7 @@ class Core:
 
     def _job_line(self, p: Printer):
         s = p.snapshot()
-        parts = [s["file"] or "—"]
+        parts = [html.escape(s["file"] or "—", quote=False)]
         if s["layers"]:
             parts.append(f"{s['layer']}/{s['layers']}")
         if s["progress"] is not None:
