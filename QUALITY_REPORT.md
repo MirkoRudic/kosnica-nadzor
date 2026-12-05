@@ -1,3 +1,68 @@
+# Košnica Nadzor — pun QA (R20), 05.12.2026
+
+**Pokrivenost 224/224 (OK 147, NALAZ 61, NE MOŽE 16); sveži prolaz: čist.**
+
+Polazna verzija 0.14.2 (`main`, 4aa7a0f), popravke na grani `qa-2026-12-05` → **0.14.4**. Na `main` ništa nije išlo.
+
+## Ukratko
+| Nađeno | Potvrđeno | Popravljeno | Ostalo | Krugova |
+|---|---|---|---|---|
+| 55 nalaza od 5 pregledača + 6 P2 iz svežeg prolaza | 12 od 12 (+ K1, K2, K5 i P0 iz popravke modula, reprodukovani u krugu 2) | 13 | P2 spisak | 2 |
+
+## Popravljeno (testova 18 → 44, svaki novi pada bez popravke)
+- **L1 (P1)** uzbuna se gubila posle prvog neuspelog slanja (429, timeout, 5xx, ime posla sa `<` ili `&`). Sada ponovno slanje, pa bez oblikovanja.
+- **K2 (P1)** zaglavlje je bilo zeleno „Telegram: Radionica“ i kad Telegram ne radi — sada „Telegram nije povezan“.
+- **K5 (P1)** „Da, zaustavi“ sa **stare poruke prethodnog posla zaustavljalo je novi posao**. Dugmad su sada vezana za posao.
+- **B1 (P1)** ko ima link sa ključem mogao je preko tunela da odveže Telegram grupu i preveže bota na svoju; isto za novi link, remote, autostart, ostani pored sata (B4).
+- **L2 (P1)** svaki nov token tunela dodavao je nit; posle gašenja app ostajala su 2 cloudflared procesa.
+- **L3 (P1)** ažuriranje javljalo uspeh i restartovalo kad pip padne → modul `update.py` 1.5 vraća kod i ne restartuje (važi za sve app; kopija ovde).
+- **PR2 (P1)** restart posle ažuriranja po V2 (proba porta, gašenje starog procesa).
+- **PR1** appwindow 1.4, base.css 1.5, localguard 1.2.
+- **P0 iz popravke modula:** localguard 1.1 (popravka iz PDFactory) odbijao bi link `/?k=` otvoren iz Telegrama → strana spolja ne bi radila. localguard 1.2 pušta samo navigaciju na `/` (pravi Chromium: 303 → 200).
+- **K1** prazan pojas ~200 px iznad kartica; **D1, D6** AGENTS i ATTEMPTS.
+
+## Ostalo (P2)
+S-P2-4 **ključ linka se upisuje u dnevnik** pri odbijenom zahtevu (`web.py:84`; F6 — sledeće na spisku); S-P2-1 „Ažurirano: 0.14.4“ pre restarta; S-P2-2 zaglavlje crveno do sledeće poruke; S-P2-3 Probna poruka bez znaka dok čeka; S-P2-5 posle ponavljanja redosled/duplikat; S-P2-6 pauza < 8 s šalje samo „nastavljena“; K3 dugo ime posla sakriva procenat; K4 Esc zatvara sve; K6 dijalog pauze ostaje posle kraja štampe; K7 dvoklik Probna poruka; K8–K13; L4–L11 (brisanje poruka pre potvrde, istovremene izmene settings, ne-atomski upisi, start sa zauzetim portom ostavlja go2rtc/cloudflared, odsečen G-code, „2 min“ stiže posle 180 s, crna/zamrznuta kamera bez poruke); B2, B3, B5; PR3–PR6 (os._exit, „…“, title, logo u zaglavlju); D2–D5, D7–D9; R17 STATUS 42 reda.
+
+## Proveri ti (QA ovo ne može)
+
+1. **1. Pokretanje: Računar se upali i prijavi → Nadzor se pokrene sam, bez prozora (`--tiho`),** (Windows prijava/Startup prečica)  
+   restartuj računar u radionici i prijavi se → posle ~1 min ikonica Košnice pored sata, bez prozora; Telegram grupa radi /status → ako se otvori prozor ili nema ikonice, pošalji snimak ekrana i poslednjih 30 redova `data\logs\kosnica-nadzor_<datum>.log` [korisnik-status]
+2. **1. Pokretanje: Ikonica → Otvori: strana Nadzora u sopstvenom prozoru app (WebView2; Edge b** (WebView2 prozor i meni ikonice)  
+   desni klik na ikonicu pored sata → Otvori → mora sopstveni prozor bez adresne trake (ikonica Košnice u traci zadataka); Ugasi u istom meniju → app nestaje (ikonica i prozor) → ako ne, snimak ekrana + dnevnik [korisnik-status]
+3. **1. Pokretanje: X na prozoru → prozor se sakrije, nadzor radi dalje pored sata (Podešavanja** (X prozora (Windows))  
+   X na prozoru → prozor nestaje, ikonica ostaje, Telegram /status i dalje odgovara; isključi „Ostani pored sata kad se zatvori“ pa X → app se gasi (ikonica nestaje) → ako ne, snimak + dnevnik [korisnik-status]
+4. **1. Pokretanje: Telefon: link iz Telegram grupe (`/strana`) otvara istu stranu preko tunela** (pravi Cloudflare tunel)  
+   u grupi pošalji /strana → otvori link na telefonu (mobilni internet, ne Wi-Fi radionice) → mora strana sa oba štampača; isti link bez `?k=…` (obriši deo posle /) u privatnom prozoru → mora poruka „Otvori link koji je bot poslao…“ → ako ne, snimak ekrana telefona [korisnik-status]
+5. **Nije provereno na pravom štamp: Nastavak i zaustavljanje komandom na K2 (pauza na K1 radi)** (pravi K2)  
+   na K2 dok štampa: strana → Pauziraj → potvrdi; pa Nastavi; pa Zaustavi → svaki put u Događajima „štampač je potvrdio: …“ u roku 1 min → ako stoji „prethodna komanda nije prošla“, pošalji dnevnik [korisnik-status]
+6. **Nije provereno na pravom štamp: Pogled kamere K2 (kalibracija); K1 pogled čeka pogodan pro** (prava kamera K2)  
+   K2 kartica → nišan na slici uživo → klikni 4 ugla ploče (prednji levi, prednji desni, zadnji desni, zadnji levi) → Sačuvaj → u Projektu crtež mora pasti na predmet na ploči → ako ne, pošalji `data\slike\kalibracija_k2.jpg` [korisnik-status]
+7. **Nije provereno na pravom štamp: Slika projekta sa štampača kao poslednja rezerva.** (pravi K1)  
+   na K1 pokreni posao čiji .gcode/.3mf NIJE u Desktop\3D → Projekat mora pokazati sliku sa štampača (ne „Projekat nije dostupan“) → ako ne, pošalji red `job preview` iz dnevnika [korisnik-status]
+8. **input/checkbox sAutostart (index.src.html)** (Startup prečica)  
+   Podešavanja → Windows → isključi Start sa Windows-om → u `shell:startup` nema „Košnica Nadzor“; uključi → prečica se vrati → ako ne, snimak foldera [korisnik-status]
+9. **dugme „Deinstaliraj“ (index.src.html)** (Windows deinstalacija)  
+   Podešavanja → Deinstaliraj → potvrdi → prečica na Desktopu i u Startup nestaje, app se gasi, folder `kosnica-nadzor` ostaje → ako ne, snimak + dnevnik [korisnik-status]
+10. **input/checkbox sAutostart (index.html)** (Startup prečica)  
+   Podešavanja → Windows → isključi Start sa Windows-om → u `shell:startup` nema „Košnica Nadzor“; uključi → prečica se vrati → ako ne, snimak foldera [korisnik-status] = #48 (isto uputstvo)
+11. **dugme „Deinstaliraj“ (index.html)** (Windows deinstalacija)  
+   Podešavanja → Deinstaliraj → potvrdi → prečica na Desktopu i u Startup nestaje, app se gasi, folder `kosnica-nadzor` ostaje → ako ne, snimak + dnevnik [korisnik-status] = #53 (isto uputstvo)
+12. **nadzor.pyw:104 subprocess.Popen([exe, f"--app={URL}", f"--user-data-dir={DA** (Windows (Edge --app))  
+   isključi WebView2 prozor (pokreni prečicu sa `--edge`) → mora da se otvori Edge prozor bez adresne trake sa Nadzorom → ako se otvori običan pregledač ili ništa, pošalji data/logs/kosnica-nadzor_<datum>.log [logika-status]
+13. **nadzor.pyw:123 r = subprocess.run(args, capture_output=True, text=True, tim** (Windows (powershell precice.ps1))  
+   obriši data/precice.txt i pokreni Nadzor → na Desktop-u i u Startup folderu mora biti „Košnica Nadzor“ sa ikonicom Košnice → ako nema, pošalji red „shortcuts refreshed (rc=…)“ iz dnevnika [logika-status]
+14. **nadzor.pyw:210 subprocess.run(["taskkill", "/F", "/PID", str(pid)], capture** (Windows (taskkill))  
+   Podešavanja → Verzija → Ažuriraj odmah (kad grana uđe u main) → za ≤ 20 s strana se osveži sa novom verzijom, u Task Manager-u jedan Nadzor, štampa se i dalje prati → ako ne, pošalji data/logs dnevnik
+15. **nadzor.pyw:101 subprocess.Popen([exe, f"--app={URL}", f"--user-data-dir={DA** (Windows (Edge --app))  
+   isključi WebView2 prozor (pokreni prečicu sa `--edge`) → mora da se otvori Edge prozor bez adresne trake sa Nadzorom → ako se otvori običan pregledač ili ništa, pošalji data/logs/kosnica-nadzor_<datum>.log [logika-status]
+16. **nadzor.pyw:120 r = subprocess.run(args, capture_output=True, text=True, tim** (Windows (powershell precice.ps1))  
+   obriši data/precice.txt i pokreni Nadzor → na Desktop-u i u Startup folderu mora biti „Košnica Nadzor“ sa ikonicom Košnice → ako nema, pošalji red „shortcuts refreshed (rc=…)“ iz dnevnika [logika-status]
+
+Uz to: na računaru u radionici pokreni `bin\go2rtc.exe -version` i `bin\cloudflared.exe --version` i pošalji ispis (go2rtc pre 1.9.0 ima CSRF → pokretanje komandi, CVE-2024-29192).
+
+---
+
 # Košnica Nadzor — pun QA (R20), 01.12.2026
 
 Polazna verzija 0.13.6 (`main`, e180137), popravke na grani `qa-2026-12-01` → 0.14.0. Postupak: `vajb-osnova/moduli/qa/QUALITY_ASSURANCE.md`.
