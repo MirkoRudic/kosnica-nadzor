@@ -1,9 +1,10 @@
 # Košnica Nadzor — stanje (07.12.2026)
 
-Verzija **0.15.0**. Računar u radionici `desktop-fk7e7jt`, `C:\Users\zzroz\Desktop\VAJB\kosnica-nadzor`, port 8800, git klon ovog repoa.
+Verzija **0.15.1**. Računar u radionici `desktop-fk7e7jt`, `C:\Users\zzroz\Desktop\VAJB\kosnica-nadzor`, port 8800, git klon ovog repoa.
 Nastavak u novom četu: pročitaj `AGENTS.md`, `SPECIFICATION.md`, ovaj fajl; pravila `vajb-osnova/RULES.md`.
 
 ## Poslednje urađeno
+- 0.15.1 (07.12): uski pojas rasta vraćen na širok. 0.15.0 je na K2 (ramic2_venac) slao lažno „moguće odlepljivanje“ otprilike na sat (14:11–17:07, 5 puta, okvir na vrhu zadnjih ramića), jer pogled kamere K2 pogrešno računa visinu (kamera skoro u ravni ploče, 4 ugla ne određuju Z). „Nije problem“ ne važi u projektu, pa se ponavljalo. Odlepljeni ramići 07.12 bili su u zadnjem redu — kamera ih ne vidi (zaklonjeni prednjim).
 - 0.15.0 (07.12): odlepljen ramić na K2 (ramic2_venac, Z 1 mm) nije javljen. Uzrok: pojas „ovde štampa raste“ bio je 4 mm nadole i 15 mm okolo, pa je ravan predmet ceo bio „rast“ — 13 promena iznad praga za 30 min, sve oproštene. Sada pojas rasta zc −0,6…+1,2 mm, 4 mm okolo. Promena u starom širokom pojasu = „moguće odlepljivanje, proveri!“ (samo poruka, bez pauze). Test `tests/test_detect_lift.py` (sintetički).
 - 0.14.2 (03.12): Telegram komanda `/ocistichat` — briše poruke iz grupe iz poslednjih 48 h (posle potvrde). Pamte se tek od ove verzije, pa starije poruke ne briše.
 - 0.14.1 (01.12): odluke posle QA — pauza i greška do 8 s jedna poruka, stop sa ekrana nije pauza, bez prekidača „Javi kad štampa počne“, update.py 1.4, izuzeci V5 i P1 u AGENTS.md.
@@ -31,6 +32,8 @@ Nastavak u novom četu: pročitaj `AGENTS.md`, `SPECIFICATION.md`, ovaj fajl; pr
 - `materialStatus == 1` = nema filamenta (izmereno na K1).
 
 ## Otvoreno
+- K2 kamera je skoro u ravni ploče: zadnji redovi ravnih predmeta se ne vide. Rešenje: druga kamera odozgo (čeka Mirka). Kalibracija K2 bez visine (treba tačka sa poznatim Z) → zone po visini su pogrešne.
+- Spora provera (poređenje sa slikom od pre 10–15 min) — predložena, nije rađena.
 - Da li vratiti pauzu za strani predmet.
 - Kalibracija pogleda K1 — čeka projekat sa više predmeta po ploči, visokih ≥ 2 cm.
 - Edge mini meni: `ugasi_mini_meni.vbs` u VAJB folderu traži administratora — Mirko pokreće sam.
@@ -38,7 +41,6 @@ Nastavak u novom četu: pročitaj `AGENTS.md`, `SPECIFICATION.md`, ovaj fajl; pr
 - Nadzor za druge radionice: plan u `docs/OTHER_WORKSHOPS_PLAN.md` (korak 1: stabilno kod nas).
 
 ## Nije provereno
-- 0.15.0 na pravoj štampi: da li uski pojas rasta pravi lažne poruke „moguće odlepljivanje“ (pratiti dnevnik `change ... (n/4)` i poruke). Ako je mirno nekoliko štampi, razmotriti pauzu i za ovu vrstu.
 - 0.10.0 na pravoj štampi: da li maska ploče K2 tačno pada na ploču (provereno na veštačkim slikama).
 - Ispravka 0.9.0 na pravim štampama (provereno na veštačkom snimku).
 - Nastavak/stop komandom na K2.
