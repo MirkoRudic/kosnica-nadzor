@@ -72,10 +72,12 @@ class Detector:
         self.over = 0
         self.cand = None
 
-    def feed(self, frame, level="srednja", roi=None, grow=None, bed=None, ignore=None):
+    def feed(self, frame, level="srednja", roi=None, grow=None, bed=None, ignore=None, low=None):
         """roi: mask (any size) of where the job is; changes outside it (light on the bed, a hand) do not count.
         bed: mask of the bed in the picture; nothing above or beside it (gantry, rails, head, frame) is looked at.
         ignore: places marked "Nije problem" in Telegram; never applied inside the job area.
+        low: the old wide growth band (4 mm down, 15 mm around). A change there was excused before 07.12;
+        now it is reported as "lift" (message only, no automatic pause - a false pause is the worst error).
         Returns an alarm dict once when a change is confirmed, else None."""
         now = time.time()
         if frame is None or now - self.last_sample < SAMPLE_S:
@@ -122,9 +124,8 @@ class Detector:
         if r is not None:
             mask, outside = full & r, full & ~r
             self._ro = ~r & look
-        g_small = None
-        if grow is not None:
-            g_small = cv2.resize(grow, (full.shape[1], full.shape[0]), interpolation=cv2.INTER_NEAREST) > 0
+        g_small = _fit(grow, full.shape)
+        low_small = _fit(low, full.shape)
         mask = mask.astype(np.uint8)
         n, lab, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
         big = int(stats[1:, cv2.CC_STAT_AREA].argmax()) + 1 if n > 1 else 0
@@ -161,7 +162,10 @@ class Detector:
                 self.cand, self.over = None, 0
                 self.muted_until = now + 10 * 60  # one alarm, then quiet for 10 min unless reset
                 self.ref_small = ref
-                return {"kind": "job", "score": self.score, "limit": self.limit, "box": self.box}
+                kind = "job"
+                if low_small is not None and float(low_small[blob].mean()) >= 0.7:
+                    kind = "lift"  # 07.12: would have been excused as growth before; lifted corner of a flat part
+                return {"kind": kind, "score": self.score, "limit": self.limit, "box": self.box}
             log.info("%s: change gone (%.0f%% still, %.0f%% back), not counted", self.id, 100 * still, 100 * back)
             self.cand, self.over, self.box = None, 0, None
             return None

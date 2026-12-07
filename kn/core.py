@@ -561,12 +561,20 @@ class Core:
             roi = self._roi(pid, f)
             al = self.det[pid].feed(f, s.get("sensitivity", "srednja"), roi,
                                     self.track[pid].get("grow") if roi is not None else None,
-                                    tr.get("bed"), self._ignore_mask(pid, s, f))
+                                    tr.get("bed"), self._ignore_mask(pid, s, f),
+                                    self.track[pid].get("low") if roi is not None else None)
             if al and al.get("kind") == "foreign":
                 # something that is not part of the job stays on the bed beside it (the head may hit it)
                 img = self.photo(pid, al["box"])
                 tr["alarm_jpg"] = img
                 self.event(pid, "bad", "strani predmet u projektu, proveri!", img,
+                           self.buttons(pid) + self._np_row(pid, al["box"], f))
+            elif al and al.get("kind") == "lift":
+                # low on the part, where nothing new is printed: a corner or edge lifting. Only a message:
+                # the band is new (07.12) and a false pause of a long print is the worst error.
+                img = self.photo(pid, al["box"])
+                tr["alarm_jpg"] = img
+                self.event(pid, "bad", "moguće odlepljivanje, proveri!", img,
                            self.buttons(pid) + self._np_row(pid, al["box"], f))
             elif al and roi is None:
                 # where the job is is not known (no project or no camera view): the change may be the head
@@ -847,10 +855,15 @@ class Core:
         if tr.get("roi_key") != key:
             tr["roi_key"] = key
             h, w = frame.shape[:2]
-            tr["roi"] = self.prev[pid].watch_mask(self.view(pid), zc, (w, h))
+            tr["roi"] = pv.watch_mask(self.view(pid), zc, (w, h))
             tr["bed"] = self._bed(pid, zc, w, h)
-            # where the print grows in the next minutes (top few mm of every object): change there is normal
-            tr["grow"] = self.prev[pid].watch_mask(self.view(pid), zc, (w, h), margin=15.0, z_from=zc - 4.0, top_add=4.0)
+            # where the print grows now: a thin band at the current height, change there is normal.
+            # 07.12: the band was 4 mm down and 15 mm wide, so a flat part (ramić, Z 1 mm) was "growth"
+            # from the bed up and its lifted corner was never counted (12 changes in 30 min, all excused).
+            tr["grow"] = pv.watch_mask(self.view(pid), zc, (w, h), margin=4.0, z_from=zc - 0.6, top_add=1.2)
+            # the old wide band: a change there used to be excused, so it is only reported (no pause) until
+            # real prints show the thin band is safe
+            tr["low"] = pv.watch_mask(self.view(pid), zc, (w, h), margin=15.0, z_from=zc - 4.0, top_add=4.0)
             if tr["roi"] is not None and tr.get("roi_logged") != tr.get("print_id"):
                 tr["roi_logged"] = tr.get("print_id")
                 log.info("%s: image check limited to the job area (%.0f%% of the picture)", pid, 100 * tr["roi"].mean())

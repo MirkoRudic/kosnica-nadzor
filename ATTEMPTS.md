@@ -7,4 +7,5 @@ Format: datum / verzija — šta je probano → **radi / ne radi / delimično** 
 - 20.11 — `device_commit_files` iz iste putanje → **delimično** (ponekad pošalje staru verziju); nova fascikla + provera md5 radi.
 - Pokretanje preuzetih .exe sa Claude strane → **ne radi** (sigurnosna zaštita); instalaciju pokreće Mirko.
 - Link sa ključem u Telegram-u sa pregledom → **loše** (Telegram server otvori link); bez pregleda.
+- 24.11–07.12 / do 0.14.3 — pojas rasta 4 mm nadole, 15 mm okolo → **ne radi za ravne predmete**: ramić (Z ~1 mm) je ceo u pojasu, odlepljen ugao 07.12 nije javljen. Od 0.15.0 uzak pojas.
 - Pragovi provere slike na sintetičkom testu → **delimično**: „niska“ ne hvata predmet ~3 % kadra, „visoka“ blizu lažnih uzbuna.

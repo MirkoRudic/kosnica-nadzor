@@ -27,6 +27,7 @@ Svaka poruka: prvi red `Štampač: posao · sloj X/Y · N% · još T`, drugi red
 | Štampač sam pauzira / nastavi | „štampač pauzirao štampu“ / „štampa nastavljena“ | Nastavi · Zaustavi |
 | Nestane filamenta | „nema filamenta“ | Nastavi · Zaustavi |
 | Štampač javi grešku | „štampač javlja grešku AC0101 – AI kamera štampača vidi špagete / lošu štampu, sigurnost 72 %“ (kod kao na ekranu štampača, naziv iz `kn/errors.py`; nepoznat kod → samo broj) | Pauziraj · Zaustavi |
+| Odlepljen ugao/ivica (promena nisko na predmetu, ispod sloja koji se sad štampa) | „moguće odlepljivanje, proveri!“ — samo poruka, bez pauze | Pauziraj · Zaustavi · Nije problem |
 | Odlepljivanje ili špagete | „moguće odlepljivanje ili špagete“; uz uključeno „Sama pauzira štampu“ (podrazumevano isključeno): „…, Košnica pauzira štampu.“ | Pauziraj · Zaustavi (posle pauze Nastavi · Zaustavi) |
 | Strani predmet pored projekta | „strani predmet u projektu, proveri!“ (bez pauze, Mirko 24.11) | Pauziraj · Zaustavi · Nije problem |
 | Promena a mesto projekta nije poznato (K1) | „promena u slici, proveri!“ (bez pauze) | Pauziraj · Zaustavi · Nije problem |
