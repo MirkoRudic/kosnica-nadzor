@@ -163,7 +163,9 @@ class Detector:
                 self.muted_until = now + 10 * 60  # one alarm, then quiet for 10 min unless reset
                 self.ref_small = ref
                 kind = "job"
-                if low_small is not None and float(low_small[blob].mean()) >= 0.7:
+                if g_small is not None and float(g_small[blob].mean()) >= 0.5:
+                    kind = "lift"  # mostly where the print grows: may be growth, so a message, never a pause
+                elif low_small is not None and float(low_small[blob].mean()) >= 0.7:
                     kind = "lift"  # 07.12: would have been excused as growth before; lifted corner of a flat part
                 return {"kind": kind, "score": self.score, "limit": self.limit, "box": self.box}
             log.info("%s: change gone (%.0f%% still, %.0f%% back), not counted", self.id, 100 * still, 100 * back)
@@ -200,6 +202,8 @@ class Detector:
         if grow is None or not blob.any():
             return False
         inside = float(grow[blob].mean())
+        if inside >= 0.9:  # 07.12 17:34: false pause on K2, a new layer over the tops of 9 frames is big
+            return True
         return inside >= 0.7 and float(blob.mean()) < 3 * (self.limit or 0.01)
 
     def _outside(self, outside, med, prev, mn, now, w, h):

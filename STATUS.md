@@ -1,9 +1,10 @@
 # Košnica Nadzor — stanje (07.12.2026)
 
-Verzija **0.15.1**. Računar u radionici `desktop-fk7e7jt`, `C:\Users\zzroz\Desktop\VAJB\kosnica-nadzor`, port 8800, git klon ovog repoa.
+Verzija **0.15.2**. Računar u radionici `desktop-fk7e7jt`, `C:\Users\zzroz\Desktop\VAJB\kosnica-nadzor`, port 8800, git klon ovog repoa.
 Nastavak u novom četu: pročitaj `AGENTS.md`, `SPECIFICATION.md`, ovaj fajl; pravila `vajb-osnova/RULES.md`.
 
 ## Poslednje urađeno
+- 0.15.2 (07.12): lažna pauza K2 u 17:34 (ramic2_venac, sloj 77): novi sloj preko vrhova svih ramića je velika promena (0,047, prag 0,014) i nije se smatrao rastom jer je veći od 3× praga. Sada: ≥ 90 % u pojasu rasta = rast bez obzira na veličinu; ≥ 50 % u pojasu = samo poruka „moguće odlepljivanje, proveri!“, nikad pauza.
 - 0.15.1 (07.12): uski pojas rasta vraćen na širok. 0.15.0 je na K2 (ramic2_venac) slao lažno „moguće odlepljivanje“ otprilike na sat (14:11–17:07, 5 puta, okvir na vrhu zadnjih ramića), jer pogled kamere K2 pogrešno računa visinu (kamera skoro u ravni ploče, 4 ugla ne određuju Z). „Nije problem“ ne važi u projektu, pa se ponavljalo. Odlepljeni ramići 07.12 bili su u zadnjem redu — kamera ih ne vidi (zaklonjeni prednjim).
 - 0.15.0 (07.12): odlepljen ramić na K2 (ramic2_venac, Z 1 mm) nije javljen. Uzrok: pojas „ovde štampa raste“ bio je 4 mm nadole i 15 mm okolo, pa je ravan predmet ceo bio „rast“ — 13 promena iznad praga za 30 min, sve oproštene. Sada pojas rasta zc −0,6…+1,2 mm, 4 mm okolo. Promena u starom širokom pojasu = „moguće odlepljivanje, proveri!“ (samo poruka, bez pauze). Test `tests/test_detect_lift.py` (sintetički).
 - 0.14.2 (03.12): Telegram komanda `/ocistichat` — briše poruke iz grupe iz poslednjih 48 h (posle potvrde). Pamte se tek od ove verzije, pa starije poruke ne briše.
