@@ -798,32 +798,13 @@ class Core:
     def on_command(self, cmd):
         if cmd == "strana":
             self.send_link()
-        elif cmd in ("status", "start"):
-            self.bot.send(self.status_text())
-        elif cmd == "slika":
-            self.send_photos(list(self.printers))
+        elif cmd in ("status", "start", "slika"):  # 11.12: /slika merged into /status (old menus may still send it)
+            self.send_status()
         elif cmd == "ocistichat":
             n = len(self.bot.seen_ids())
             self.bot.send(f"Obrisati sve poruke iz grupe iz poslednjih 48 h ({n})? Starije Telegram ne dozvoljava.",
                           buttons=[[{"text": "Da, obriši", "callback_data": "wipe:"},
                                     {"text": "Ne", "callback_data": "nowipe:"}]])
-
-    def send_photos(self, pids):
-        """Picture only of printers that work; the others get one line of text together."""
-        idle = []
-        for pid in pids:
-            p = self.printers[pid]
-            if not p.printing():  # Mirko 24.11: picture only from printers that print; paused/idle = one line
-                idle.append(f"<b>{p.name}</b>: {p.snapshot()['state_text'] if p.online else 'nije povezan'}")
-                continue
-            txt = f"<b>{p.name}</b>: {self._job_line(p)}\n{self._state_line(p)}"
-            img = self.photo(pid)
-            if img:
-                self._remember_msg(pid, self.bot.send(txt, img, self.buttons(pid)))
-            else:
-                self.event(pid, "warn", "kamera se ne odaziva", buttons=self.buttons(pid))
-        if idle:
-            self.bot.send("\n".join(idle))
 
     @staticmethod
     def _state_line(p):
@@ -831,19 +812,31 @@ class Core:
         s = p.snapshot()
         return "stanje redovno" if p.printing() and not s["paused"] else s["state_text"]
 
+    def _status_row(self, p):
+        s = p.snapshot()
+        if not p.online:
+            return f"<b>{p.name}</b>: nije povezan"
+        if s["state"] == 1 or s["paused"]:
+            return f"<b>{p.name}</b>: {self._job_line(p)}\nDizna {s['nozzle']}° · ploča {s['bed']}°\n{self._state_line(p)}"
+        return f"<b>{p.name}</b>: {s['state_text']}\nDizna {s['nozzle']}° · ploča {s['bed']}°"
+
     def status_text(self):
-        rows = []
-        for p in self.printers.values():
-            s = p.snapshot()
-            if not p.online:
-                rows.append(f"<b>{p.name}</b>: nije povezan")
-                continue
-            if s["state"] == 1 or s["paused"]:
-                r = f"<b>{p.name}</b>: {self._job_line(p)}\nDizna {s['nozzle']}° · ploča {s['bed']}°\n{self._state_line(p)}"
+        return "\n\n".join(self._status_row(p) for p in self.printers.values())
+
+    def send_status(self):
+        """/status: same text as before; a printer that prints gets its picture (text as caption, with buttons)."""
+        rest = []
+        for pid, p in self.printers.items():
+            row = self._status_row(p)
+            img = self.photo(pid) if p.printing() else None
+            if img:
+                self._remember_msg(pid, self.bot.send(row, img, self.buttons(pid)))
             else:
-                r = f"<b>{p.name}</b>: {s['state_text']}\nDizna {s['nozzle']}° · ploča {s['bed']}°"
-            rows.append(r)
-        return "\n\n".join(rows)
+                if p.printing():
+                    row += "\n(kamera se ne odaziva)"
+                rest.append(row)
+        if rest:
+            self.bot.send("\n\n".join(rest))
 
     # ---------- camera view of the job ----------
     def _roi(self, pid, frame):

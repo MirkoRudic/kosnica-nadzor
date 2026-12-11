@@ -1,4 +1,4 @@
-"""Telegram bot: alerts with a photo and buttons, /status and /slika from the phone.
+"""Telegram bot: alerts with a photo and buttons, /status (with pictures) from the phone.
 
 Only outgoing connections (long polling) - nothing on the printer PC is opened to the internet.
 The token lives in .env (F6) and is never written to the log: errors are scrubbed of it.
@@ -208,10 +208,9 @@ class Bot:
                     log.info("bot @%s connected", self.name)
                     try:
                         self._call("setMyCommands", {"commands": [
-                            {"command": "status", "description": "Stanje štampača"},
-                            {"command": "slika", "description": "Slika sa kamera"},
+                            {"command": "status", "description": "Stanje štampača sa slikom"},
                             {"command": "strana", "description": "Link strane nadzora"},
-                            {"command": "ocistichat", "description": "Obriši poruke iz grupe (poslednjih 48 h)"}]})
+                            {"command": "ocistichat", "description": "Obriši poslednje poruke"}]})
                     except Exception as e:
                         log.warning("setMyCommands: %s", self._scrub(e))
                 ups = self._call("getUpdates", {"offset": self.offset, "timeout": 25,
@@ -258,7 +257,7 @@ class Bot:
             elif cmd == "start":
                 self.set_chat(chat["id"], chat.get("title") or chat.get("first_name") or "")
                 log.info("bound to chat %s (%s)", chat["id"], chat.get("type"))
-                self.send("Košnica Nadzor je povezan. Komande: /status, /slika, /strana, /ocistichat")
+                self.send("Košnica Nadzor je povezan. Komande: /status, /strana, /ocistichat")
             return
         if str(chat.get("id")) != str(self.get_chat()):
             log.info("ignored command from other chat %s", chat.get("id"))
