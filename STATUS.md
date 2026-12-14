@@ -1,9 +1,10 @@
 # Košnica Nadzor — stanje (11.12.2026)
 
-Verzija **0.15.3**. Računar u radionici `desktop-fk7e7jt`, `C:\Users\zzroz\Desktop\VAJB\kosnica-nadzor`, port 8800, git klon ovog repoa.
+Verzija **0.15.4**. Računar u radionici `desktop-fk7e7jt`, `C:\Users\zzroz\Desktop\VAJB\kosnica-nadzor`, port 8800, git klon ovog repoa.
 Nastavak u novom četu: pročitaj `AGENTS.md`, `SPECIFICATION.md`, ovaj fajl; pravila `vajb-osnova/RULES.md`.
 
 ## Poslednje urađeno
+- 0.15.4 (14.12): Instalacija git kopije po P14: `Install Kosnica Nadzor.vbs` + `install.pyw` (modul `moduli/install/`); `instaliraj.bat` izbačen, gašenje go2rtc pre pip-a je u `BEFORE`. Nije pokretano na Windows-u (ne znam da li radi dok Mirko ne proba).
 - 0.15.3 (11.12): Telegram meni — `/slika` izbačena, `/status` šalje isti tekst, a štampač koji štampa dobija sliku sa kamere (tekst kao opis, sa dugmadima). `/ocistichat` u meniju: „Obriši poslednje poruke“.
 - 0.15.2 (07.12): lažna pauza K2 u 17:34 (ramic2_venac, sloj 77): novi sloj preko vrhova svih ramića je velika promena (0,047, prag 0,014) i nije se smatrao rastom jer je veći od 3× praga. Sada: ≥ 90 % u pojasu rasta = rast bez obzira na veličinu; ≥ 50 % u pojasu = samo poruka „moguće odlepljivanje, proveri!“, nikad pauza.
 - 0.15.1 (07.12): uski pojas rasta vraćen na širok. 0.15.0 je na K2 (ramic2_venac) slao lažno „moguće odlepljivanje“ otprilike na sat (14:11–17:07, 5 puta, okvir na vrhu zadnjih ramića), jer pogled kamere K2 pogrešno računa visinu (kamera skoro u ravni ploče, 4 ugla ne određuju Z). „Nije problem“ ne važi u projektu, pa se ponavljalo. Odlepljeni ramići 07.12 bili su u zadnjem redu — kamera ih ne vidi (zaklonjeni prednjim).

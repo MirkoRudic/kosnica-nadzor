@@ -28,13 +28,13 @@ Računar u radionici: desktop-fk7e7jt, folder `C:\Users\zzroz\Desktop\VAJB\kosni
 - Telegram pregled linka: link sa ključem šalje se bez pregleda (inače ga Telegram server otvori).
 - Pragovi provere slike podešeni na sintetičkom testu (snimak K2 + nacrtana mrlja ~3% kadra): „niska“ ne hvata tako mali predmet, „visoka“ je blizu lažnih uzbuna. Na kraju svake štampe u dnevniku je red `job check summary: highest change X of limit` — po tome podešavati.
 - Promena svetla (vrata, svetlo) > 25 nivoa sivog resetuje proveru umesto uzbune.
-- Pokretanje preuzetih .exe sa Claude strane blokira sigurnosna zaštita — instalaciju pokreće Mirko dvoklikom na `instaliraj.bat`.
+- Pokretanje preuzetih .exe sa Claude strane blokira sigurnosna zaštita — instalaciju pokreće Mirko dvoklikom na `Install Kosnica Nadzor.vbs` (P14, `install.pyw`).
 - Test bez štampača: `KN_TEST_GCODE=<fajl>`, `KN_TEST_VIDEO=<folder sa k1.mp4,k2.mp4>`, `KN_TG_API=<mock>`, printers u settings sa `"port"`.
 
 ## Izuzeci od RULES.md
 - V2: folder na računaru je git klon MirkoRudic/kosnica-nadzor (od 24.11.2026); ažuriranje iz Podešavanja → Verzija. `static/kosnica.ico` drži ikonica pored sata, pa `git reset --hard` dok app radi ne prolazi (pull menja samo promenjene fajlove).
 - V5 (odluka 01.12.2026, QA): nema samoinstalacije u pozadini. Nadzor radi stalno i prati štampu; restart usred štampe prekida nadzor i Telegram. Nova verzija se vidi u Podešavanja → Verzija i instalira dugmetom „Ažuriraj odmah“ (ili `/api/update` posle pusha).
-- P1 (odluka 01.12.2026, QA): app radi kao `.venv\Scripts\pythonw.exe` iz git klona; prečice prave `precice.ps1`/`instaliraj.bat`, nema `winsetup.app_exe`. Ikonica u traci zadataka je app-ova (appwindow 1.2), u Task Manager-u piše Python. Prelazak na sopstveni .exe tek uz P8 (deljenje app).
+- P1 (odluka 01.12.2026, QA): app radi kao `.venv\Scripts\pythonw.exe` iz git klona; prečice prave `precice.ps1` (pri startu) i `install.pyw`, nema `winsetup.app_exe`. Ikonica u traci zadataka je app-ova (appwindow 1.2), u Task Manager-u piše Python. Prelazak na sopstveni .exe tek uz P8 (deljenje app).
 - P2: server je na 127.0.0.1, ali je strana dostupna i preko Cloudflare quick tunela (zaštita tajnim linkom iz Telegram grupe, ne Cloudflare Access — nema domena).
 - Quick tunnel je Cloudflare-ova besplatna usluga bez garancije; ako ne radi, Telegram i dalje radi.
 - **Slanje fajlova na računar:** `device_commit_files` ponekad pošalje staru verziju istog fajla kad se ista putanja u `outputs` koristi ponovo (20.11: app.js, index.html, nadzor.pyw ostali stari). Svaki put slati iz nove fascikle (`outputs/kn_<verzija>/`) i posle proveriti md5 vraćanjem fajla.
