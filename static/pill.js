@@ -6,7 +6,7 @@
 (function () {
   const st = document.createElement("style");
   st.textContent = `.vpill-host{position:relative;isolation:isolate}
-.vpill-host>.on{background:transparent!important;border-color:transparent!important}
+.vpill-host>.on{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 .vpill{position:absolute;top:0;bottom:0;left:0;right:100%;z-index:-1;pointer-events:none;opacity:0;border-radius:6px;
 background:var(--pill,var(--border));box-shadow:inset 0 0 0 1px var(--pill-border,transparent);transition:left var(--t,220ms) var(--ease-out,ease-out),right var(--t,220ms) var(--ease-out,ease-out),opacity var(--t-fast,150ms)}`;
   document.head.appendChild(st);
