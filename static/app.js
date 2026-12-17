@@ -40,11 +40,10 @@
       const r = await api("/api/cmd", { printer: p.id, action: paused ? "resume" : "pause" });
       await vd.message(r.msg);
     };
-    $(".b-stop", el).onclick = async () => {
-      if (!(await vd.confirm(`Zaustaviti štampu na ${p.name}?\nNe može da se nastavi.`, { ok: "Zaustavi", danger: true }))) return;
+    vhold($(".b-stop", el), async () => {      // UI33: stop can't be undone → hold ~1 s instead of a confirm
       const r = await api("/api/cmd", { printer: p.id, action: "stop" });
       await vd.message(r.msg);
-    };
+    });
     cards[p.id] = { el, img, start, loading: false, startKey: undefined };
     return cards[p.id];
   }
@@ -100,7 +99,7 @@
     } else box.style.display = "none";
     setText($(".file", el), printing ? p.file : (p.state === 2 ? `${p.file} — završeno` : "nema štampe"));
     setText($(".pct", el), printing ? formatPct(p.progress) : "", true);
-    $(".pbar", el).style.width = `${printing ? p.progress || 0 : p.state === 2 ? 100 : 0}%`;
+    $(".pbar", el).style.transform = `scaleX(${(printing ? p.progress || 0 : p.state === 2 ? 100 : 0) / 100})`;
     setText($(".f-layer", el), p.layers ? `${p.layer}/${p.layers}` : "");
     setText($(".f-noz", el), formatTemp(p.nozzle, p.nozzle_t));
     setText($(".f-bed", el), formatTemp(p.bed, p.bed_t));
@@ -368,6 +367,7 @@
   };
   vv.init({ storeKey: "kosnica-nadzor", labels: { whenClosed: "klikni Ažuriraj odmah" } });  // git klon: nema samoinstalacije (V5)
   vv.startChecks($("#vvBars"));
+  document.querySelectorAll(".seg[data-key]").forEach((seg) => vpill(seg));   // UI33: the highlight slides
   document.querySelectorAll(".seg[data-key]").forEach((seg) => seg.querySelectorAll("button").forEach((b) => (b.onclick = () => {
     segSet(seg, b.dataset.v);
     if (seg.dataset.key === "theme") applyTheme(b.dataset.v);

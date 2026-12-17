@@ -40,7 +40,8 @@ main { padding: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 
 .lbl { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted); }
 .lbl .file { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bar { height: 8px; border-radius: 8px; background: var(--bg); overflow: hidden; }
-.bar i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .4s, background .4s; }
+.bar i { display: block; height: 100%; width: 100%; background: var(--ok); transform: scaleX(0); transform-origin: left;
+  transition: transform .4s var(--ease-out), background .4s var(--ease-out); }   /* UI36: transform only */
 .prog { padding: 12px 14px 6px; display: grid; gap: 6px; }
 .prog .bar i { background: var(--accent); }
 .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px 14px; }
@@ -77,7 +78,7 @@ footer { display: flex; align-items: center; justify-content: center; height: 40
 .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 36px; }
 .row.btns, .btns { display: flex; gap: 8px; justify-content: flex-end; }
 .row .danger { display: flex; gap: 6px; align-items: center; }
-.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; flex: none; }
+.seg { --pill: var(--accent); display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; flex: none; }
 .seg button { border: 0; border-radius: 0; background: transparent; padding: 6px 12px; }
 .seg button.on { background: var(--accent); color: var(--accent-text); }
 .logbar { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }

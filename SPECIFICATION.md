@@ -54,7 +54,7 @@ Svaka poruka: prvi red `Štampač: posao · sloj X/Y · N% · još T`, drugi red
 - Osetljivost: Niska / Srednja / Visoka (Podešavanja).
 
 ## 4. Strana
-- Po štampaču: uživo slika, Projekat (do trenutnog sloja: urađeno žuto, trenutni belo, ostalo sivo), sloj, dizna, ploča, do kraja; Pauziraj, Zaustavi.
+- Po štampaču: uživo slika, Projekat (do trenutnog sloja: urađeno žuto, trenutni belo, ostalo sivo), sloj, dizna, ploča, do kraja; Pauziraj (pita), Zaustavi — držanjem dugmeta ~1 s (pusti ranije → ništa), bez dijaloga potvrde (UI33).
 - Podešavanja (dve kolone: levo oblasti, desno opcije): Tema, provera slike (uključeno, osetljivost, sama pauzira štampu, Mesta koja nisu problem: slika · štampač · datum · Obriši), Telegram (grupa, javi kraj, probna poruka, odveži grupu), pristup spolja (stanje, Novi link), Dnevnik, Verzija (ažuriranje), Deinstaliraj.
 - Arhiva slika događaja (poslednjih 300).
 

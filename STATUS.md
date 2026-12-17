@@ -1,9 +1,10 @@
 # Košnica Nadzor — stanje (11.12.2026)
 
-Verzija **0.15.4**. Računar u radionici `desktop-fk7e7jt`, `C:\Users\zzroz\Desktop\VAJB\kosnica-nadzor`, port 8800, git klon ovog repoa.
+Verzija **0.15.5** (grana `ui33-37`, nije spojena). Računar u radionici `desktop-fk7e7jt`, `C:\Users\zzroz\Desktop\VAJB\kosnica-nadzor`, port 8800, git klon ovog repoa.
 Nastavak u novom četu: pročitaj `AGENTS.md`, `SPECIFICATION.md`, ovaj fajl; pravila `vajb-osnova/RULES.md`.
 
 ## Poslednje urađeno
+- 0.15.5 (17.12.): RULES_UI UI33–UI37 — base.css 1.10 (slojevi, krive, smanjen pokret, UI27), pill.js (Tema, Osetljivost), Zaustavi držanjem (hold.js), traka napretka preko `transform`. Proba u Chrome-u (Linux) sa lažnim štampačem; testovi prolaze; Windows nije proveren.
 - 0.15.4 (14.12): Instalacija git kopije po P14: `Install Kosnica Nadzor.vbs` + `install.pyw` (modul `moduli/install/`); `instaliraj.bat` izbačen, gašenje go2rtc pre pip-a je u `BEFORE`. Nije pokretano na Windows-u (ne znam da li radi dok Mirko ne proba).
 - 0.15.3 (11.12): Telegram meni — `/slika` izbačena, `/status` šalje isti tekst, a štampač koji štampa dobija sliku sa kamere (tekst kao opis, sa dugmadima). `/ocistichat` u meniju: „Obriši poslednje poruke“.
 - 0.15.2 (07.12): lažna pauza K2 u 17:34 (ramic2_venac, sloj 77): novi sloj preko vrhova svih ramića je velika promena (0,047, prag 0,014) i nije se smatrao rastom jer je veći od 3× praga. Sada: ≥ 90 % u pojasu rasta = rast bez obzira na veličinu; ≥ 50 % u pojasu = samo poruka „moguće odlepljivanje, proveri!“, nikad pauza.
